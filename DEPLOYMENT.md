@@ -9,16 +9,22 @@ No live deployment was made. This server uses Node APIs and PostgreSQL; it canno
 Install Docker Desktop. Set a URL-safe strong POSTGRES_PASSWORD in .env, then `docker compose up --build`. Open http://localhost:4000. This development compose uses the postgres bootstrap superuser and therefore does not validate RLS; replace with a dedicated non-superuser for production. Docker commands were not run in this environment.
 
 ## Production gate
-Complete KNOWN_ISSUES.md security/content blockers first. Use dedicated PostgreSQL roles without superuser/BYPASSRLS. Validate migrations in staging and apply controlled migrations with backups before startup. Set DATABASE_URL, NODE_ENV=production, APP_ORIGIN to the exact HTTPS origin, HOST=0.0.0.0, PORT=4000, ALLOW_REGISTRATION=false. Cookie Secure requires TLS termination. Do not enable registration until email verification and guardian workflows are ready. Reverse proxy trusted hops/rate limits need explicit deployment configuration.
+Complete KNOWN_ISSUES.md security/content blockers first. Use dedicated PostgreSQL roles without superuser/BYPASSRLS. Validate migrations in staging and apply controlled migrations with backups before startup. Set `DATABASE_AUTO_MIGRATE=false` when using a runtime role without schema ownership. This mode checks database access at startup and keeps DDL in the administrative migration workflow. Set DATABASE_URL, NODE_ENV=production, APP_ORIGIN to the exact HTTPS origin, HOST=0.0.0.0, PORT=4000, ALLOW_REGISTRATION=false. Cookie Secure requires TLS termination. Do not enable registration until email verification and guardian workflows are ready. Reverse proxy trusted hops/rate limits need explicit deployment configuration.
 
 Build container with Dockerfile and deploy behind HTTPS using the chosen provider. Provide secrets through its secret manager. Health probe: GET /api/health. Back up PostgreSQL with encrypted pg_dump/object storage and test restore. Monitor API errors, auth failures, storage growth and latency without logging student answer bodies or credentials. Roll back to a prior image and restore a tested compatible schema snapshot if required.
 
-GitHub Actions runs tests/build/audit after source is pushed. Repository initialization/push remains pending Git and an authorized remote. Do not claim CI passed until the remote workflow executes.
+The source repository is [Makers EduVerse on GitHub](https://github.com/NiiOkai32/makers-eduverse). GitHub Actions runs tests, a build and an audit after a push.
 
 Primary release gate: Basic self-registration remains disabled in production even when general registration is enabled. Verified guardian identity, consent, supervision and account recovery must be implemented before a public primary-school rollout. The local development flow remains available for supervised evaluation.
 
 
 Student AI remains disabled for NODE_ENV=production even when a key is injected. Do not remove this gate for public student use until verified age/guardian controls, provider data controls and safeguarding/evaluation work are complete. Local npm scripts load .env with Node's --env-file-if-exists; container secrets must be supplied through the host. See docs/AI_CHAT.md for the adult development workflow. Never include a credential in client build variables or images.
+
+## Supabase PostgreSQL pilot
+
+Apply the schema and row policies with an administrative connection to a private schema. Run the app with a dedicated login that can access that schema and does not own it. Set `DATABASE_AUTO_MIGRATE=false` and use a small `DATABASE_POOL_MAX` for the pilot. Keep the database URL in the server secret store. For a host that supplies configuration as environment variables, use `DATABASE_CA_PEM` for the trusted Supabase CA certificate.
+
+Use the Supabase connection endpoint confirmed for the project. Enable `sslmode=verify-full` and point `sslrootcert` at the Supabase CA file accessible to the server. Preserve the separate SQLite development database when switching connection profiles. [Supabase Postgres connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
 
 ## Safeguarding staging
 
@@ -27,3 +33,7 @@ Configure SAFETY_DATA_KEY in the server secret manager, test backup recovery and
 ### Independent learner release
 
 This phase exposes Revision notebook and device-specific reading preferences. Staff continue to manage platform safety and curriculum. Classroom, teacher assignment and school enrolment endpoints are unavailable in standard app instances. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for rollout gates and the readiness audit.
+
+## Restricted Vercel preview
+
+Deploy the staging branch to Preview and require Vercel Authentication. The preview handler uses production safety controls, keeps self-registration and live tutoring disabled, and sets the allowed origin to the generated deployment URL. Supply `DATABASE_URL`, `DATABASE_CA_PEM` and `SAFETY_DATA_KEY` in Preview environment settings. Use synthetic accounts for evaluation until the learner onboarding and review gates are complete.

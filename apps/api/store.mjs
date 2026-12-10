@@ -14,9 +14,30 @@ CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);`;
 const reviewSchema=readFileSync(new URL('../../database/migrations/003_curriculum_review.sql',import.meta.url),'utf8');
 export async function openStore(path=process.env.DATABASE_PATH||'data/makers-eduverse.sqlite'){
  if(process.env.DATABASE_URL){
-  const {Pool}=await import('pg');const pool=new Pool({connectionString:process.env.DATABASE_URL});
-  if(process.env.NODE_ENV==='production'){const result=await pool.query('SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user');if(result.rows[0].rolsuper||result.rows[0].rolbypassrls){await pool.end();throw new Error('Production database role must not be superuser or BYPASSRLS.')}}
-  await pool.query(schema);for(const name of ['001_curriculum.sql','002_policies.sql','003_curriculum_review.sql','004_lab_notebooks.sql','005_lab_policies.sql','006_safeguarding.sql','007_safeguarding_policies.sql','008_progression.sql','009_progression_policies.sql','010_personal_review.sql','011_personal_review_policies.sql','012_student_studio.sql','013_student_studio_policies.sql'])await pool.query(readFileSync(new URL('../../database/migrations/'+name,import.meta.url),'utf8'));
+  const {Pool}=await import('pg');
+  const max=process.env.DATABASE_POOL_MAX===undefined?10:Number(process.env.DATABASE_POOL_MAX);
+  if(!Number.isSafeInteger(max)||max<1)throw new Error('DATABASE_POOL_MAX must be a positive integer.');
+  const connectionString=process.env.DATABASE_URL;
+  const ca=process.env.DATABASE_CA_PEM;
+  const config={connectionString,max,connectionTimeoutMillis:15_000};
+  if(ca){
+   const url=new URL(connectionString);
+   for(const key of ['sslmode','sslrootcert','sslcert','sslkey','ssl'])url.searchParams.delete(key);
+   config.connectionString=url.toString();
+   config.ssl={ca,rejectUnauthorized:true};
+  }
+  const pool=new Pool(config);
+  try{
+   if(process.env.NODE_ENV==='production'){
+    const {rows:[role]}=await pool.query('SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user');
+    if(role.rolsuper||role.rolbypassrls)throw new Error('Production database role must not be superuser or BYPASSRLS.');
+   }
+   if(process.env.DATABASE_AUTO_MIGRATE==='false'){
+    await pool.query('SELECT 1 FROM users LIMIT 0');
+   }else{
+    await pool.query(schema);for(const name of ['001_curriculum.sql','002_policies.sql','003_curriculum_review.sql','004_lab_notebooks.sql','005_lab_policies.sql','006_safeguarding.sql','007_safeguarding_policies.sql','008_progression.sql','009_progression_policies.sql','010_personal_review.sql','011_personal_review_policies.sql','012_student_studio.sql','013_student_studio_policies.sql'])await pool.query(readFileSync(new URL('../../database/migrations/'+name,import.meta.url),'utf8'));
+   }
+  }catch(error){await pool.end();throw error;}
   const identity=new AsyncLocalStorage(),transactions=new AsyncLocalStorage();const sql=s=>{let i=0;return s.replace(/\?/g,()=>`$${++i}`)};
   let store;
   const transaction=async f=>{if(transactions.getStore())return f(store);const client=await pool.connect();try{await client.query('BEGIN');await client.query("SELECT set_config('makers.user_id',$1,true)",[identity.getStore()||'']);const value=await transactions.run(client,()=>f(store));await client.query('COMMIT');return value;}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}};
