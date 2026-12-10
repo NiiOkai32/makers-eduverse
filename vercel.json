@@ -6,7 +6,7 @@
   "functions": {
     "api/handler.mjs": {
       "includeFiles": "{database/migrations/**,curriculum/manifests/**}",
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "rewrites": [

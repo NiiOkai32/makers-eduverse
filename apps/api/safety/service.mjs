@@ -4,7 +4,7 @@ import {dataVault} from './crypto.mjs';import {screenPrivacy} from './privacy.mj
 export const PRIVILEGED=['platform_admin','curriculum_specialist','school_admin','teacher','verification_officer','safeguarding_officer','privacy_officer','guardian'];
 export class SafetyError extends Error{constructor(code,status,message){super(message);this.code=code;this.status=status}}
 export const hash=value=>createHash('sha256').update(value).digest('hex');
-export function createSafetyService(db,{env=process.env,clock=()=>Date.now(),vault=dataVault({env,memory:db.memory})}={}){
+export function createSafetyService(db,{env=process.env,clock=()=>Date.now(),vault=dataVault({env,memory:db.memory}),teacherDemo=null}={}){
  const active=new Map();
  const audit=(actor,event)=>db.run('INSERT INTO audit_logs(id,user_id,event,created_at) VALUES(?,?,?,?)',randomUUID(),actor,event,new Date(clock()).toISOString());
  const profile=async user=>{await db.run('INSERT INTO safety_profiles(user_id,assured_level,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO NOTHING',user.id,user.level,clock());return db.get('SELECT * FROM safety_profiles WHERE user_id=?',user.id)};
@@ -17,15 +17,16 @@ export function createSafetyService(db,{env=process.env,clock=()=>Date.now(),vau
  const assertGuardian=async(user,student)=>{if(user.id===student||user.role!=='guardian')throw new SafetyError('guardian_required',403,'Only the independently verified linked guardian can use this control.');const link=await guardianLink(user.id,student);if(!link)throw new SafetyError('guardian_required',403,'A verified guardian relationship is required.');return link};
  const evaluate=async(user,{provider='external',consume=false,subject='General learning',question=false}={})=>{
   const now=clock(),p=await profile(user),mode=safetyMode(p,now),config=await settings();
-  const base={mode,consentVersion:CONSENT_VERSION,profileRevision:p.revision,assuredLevel:p.assured_level,model:config.model,dailyMinutes:mode.minutes,usedSeconds:0};
+  const demo=provider==='external'&&teacherDemo?.permits(p,now);
+  const base={mode,consentVersion:CONSENT_VERSION,profileRevision:p.revision,assuredLevel:p.assured_level,model:demo?(env.OPENAI_MODEL||'gpt-5-mini'):config.model,dailyMinutes:mode.minutes,usedSeconds:0,teacherDemo:!!demo};
   const denied=(code,message)=>({...base,allowed:false,code,message});
-  if(env.NODE_ENV==='production')return denied('production_unavailable','Production AI remains disabled pending independent safeguarding and provider approval. Use the local lessons and worked examples.');
+  if(env.NODE_ENV==='production'&&!demo)return denied('production_unavailable','Live AI is available to invited adult teachers during the demo. Local lessons and worked examples remain available.');
   if(!['student'].includes(user.role))return denied('student_required','This account manages learning access. Use a verified learner profile for study chat.');
-  if(config.ai_suspended)return denied('platform_paused','AI is paused across Makers EduVerse. Local lessons and activities remain available.');
+  if(config.ai_suspended&&!demo)return denied('platform_paused','AI is paused across Makers EduVerse. Local lessons and activities remain available.');
   if(p.assurance!=='verified'||p.assured_until<=now||p.age_band==='unknown')return denied('age_unverified','Age assurance is pending. The most restrictive learning settings apply; use local lessons while a trusted reviewer checks access.');
   if(p.ai_paused)return denied('guardian_paused','AI access is paused or new guardian consent is required. Local learning materials remain available.');
   // No local flag substitutes for approved child data processing or ZDR arrangements.
-  if(provider==='external'&&p.assured_level.startsWith('Basic '))return denied('primary_unavailable','Live AI for Basic 1-6 remains disabled. Local learning materials remain available.');
+  if(provider==='external'&&!demo&&p.assured_level.startsWith('Basic '))return denied('primary_unavailable','Live AI for Basic 1-6 remains disabled. Local learning materials remain available.');
   if(provider==='external'&&p.age_band!=='adult')return denied('minor_provider_pending','Live AI for children is awaiting independent provider, privacy and safeguarding approval. Use the local learning materials.');
   let limit=mode.minutes;
   if(p.age_band!=='adult'){
@@ -51,6 +52,7 @@ export function createSafetyService(db,{env=process.env,clock=()=>Date.now(),vau
   if(consume){
    const reserved=await db.transaction(async tx=>{
     await tx.run('INSERT INTO safety_usage(user_id,day) VALUES(?,?) ON CONFLICT(user_id,day) DO NOTHING',user.id,day);await tx.run('UPDATE safety_usage SET active_seconds=active_seconds WHERE user_id=? AND day=?',user.id,day);const row=await getUsage();
+    if(demo&&question&&row.questions>=20)return false;
     const extra=Math.max(0,Math.ceil((now+30000-Math.max(now,row.active_until))/1000));
     if(row.active_seconds+extra>limit*60)return false;
     const subjects=[...new Set([...JSON.parse(row.subjects),subject])].slice(0,30);

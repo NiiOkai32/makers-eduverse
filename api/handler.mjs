@@ -1,5 +1,8 @@
 import {createApp} from '../apps/api/app.mjs';
 import {openStore} from '../apps/api/store.mjs';
+import {createTeacherDemo} from '../apps/api/teacher-demo.mjs';
+import {createTutorService} from '../apps/api/tutor.mjs';
+import {createSafetyService} from '../apps/api/safety/service.mjs';
 
 let application;
 function loadApplication(){
@@ -11,12 +14,18 @@ function loadApplication(){
    }
    process.env.NODE_ENV='production';
    process.env.ALLOW_REGISTRATION='false';
-   process.env.TUTOR_ENABLED='false';
    process.env.DATABASE_AUTO_MIGRATE='false';
    process.env.DATABASE_POOL_MAX='1';
    process.env.APP_ORIGIN='https://'+host;
    const db=await openStore();
-   try{return createApp(db);}catch(error){await db.close();throw error;}
+   const teacherDemo=createTeacherDemo(process.env);
+   try{
+    return createApp(db,{
+     teacherDemo,
+     tutor:createTutorService({teacherDemo,timeoutMs:42_000}),
+     safety:createSafetyService(db,{teacherDemo})
+    });
+   }catch(error){await db.close();throw error;}
   })().catch(error=>{application=undefined;throw error;});
  }
  return application;

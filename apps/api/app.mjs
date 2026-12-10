@@ -21,12 +21,13 @@ import {mountSafetyRoutes} from './safety/routes.mjs';
 import {screenPrivacy} from './safety/privacy.mjs';
 import {localSafety,approvedFallback} from './safety/policy.mjs';
 import {resolveTutorContext} from './tutor-context.mjs';
+import {teacherDemoMethod} from './teacher-demo.mjs';
 const scrypt=promisify(scryptCb);const hashToken=t=>createHash('sha256').update(t).digest('hex');
 const profile=u=>({id:u.id,name:u.name,email:u.email,role:u.role,level:u.level});
 const credentials=z.object({email:z.email().max(254).transform(s=>s.toLowerCase()),password:z.string().min(12).max(128)});
 const registration=credentials.extend({name:z.string().trim().min(2).max(80),level:z.enum(levels),adultConsent:z.literal(true)});
 const safe=f=>async(req,res,next)=>{try{await f(req,res,next)}catch(e){next(e)}};
-export function createApp(db,{tutor=createTutorService(),safety=createSafetyService(db),legacySchoolFixtures=false}={}){
+export function createApp(db,{tutor=createTutorService(),safety=createSafetyService(db),legacySchoolFixtures=false,teacherDemo=null}={}){
  const exposeLegacySchool=db.memory===true&&legacySchoolFixtures===true;
  const progression=createProgression(db,{exposeLegacySchool});
  const personalReview=createPersonalReview(db);
@@ -51,8 +52,39 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  const session=async(res,u)=>{const token=randomBytes(32).toString('hex');await db.run('DELETE FROM sessions WHERE expires_at<?',Date.now());await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)',hashToken(token),u.id,Date.now()+7*86400000);res.cookie('me_session',token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',maxAge:7*86400000,path:'/'});};
  const authLimit=rateLimit({windowMs:15*60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false});
  app.get('/api/health',(req,res)=>res.json({name:'Makers EduVerse',status:'ok',payments:false,ai:tutor.status().available}));
+ app.get('/api/auth/registration',(req,res)=>res.json({teacherDemo:teacherDemo?.active()===true}));
  app.get('/api/tutor/status',(req,res)=>res.json(tutor.status()));
- app.post('/api/auth/register',authLimit,safe(async(req,res)=>{if(process.env.NODE_ENV==='production'&&process.env.ALLOW_REGISTRATION!=='true')return res.status(503).json({error:'Registration is closed pending safeguarding and email verification setup.'});const data=registration.parse(req.body);if(process.env.NODE_ENV==='production'&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});const salt=randomBytes(16).toString('hex');const derived=await scrypt(data.password,salt,64);const u={id:randomUUID(),...data,role:'student'};try{await db.run('INSERT INTO users(id,email,password_hash,name,role,level,created_at) VALUES(?,?,?,?,?,?,?)',u.id,u.email,`${salt}:${derived.toString('hex')}`,u.name,u.role,u.level,new Date().toISOString())}catch(e){if(/unique/i.test(e.message))return res.status(409).json({error:'Unable to create account with these details.'});throw e}await audit(u.id,'account.created.consent-attested');await session(res,u);await db.context(u.id,()=>safety.profile(u));res.status(201).json(profile(u));}));
+ app.post('/api/auth/register',authLimit,safe(async(req,res)=>{
+  const demo=teacherDemo?.active()===true;
+  const production=process.env.NODE_ENV==='production';
+  if(demo){
+   if(!teacherDemo.accepts(req.body?.inviteCode))return res.status(403).json({error:'Enter the invitation code shared by your demo organiser.'});
+   if(req.body?.adultConsent!==true)return res.status(400).json({error:'Confirm that you are an adult educator testing with sample data.'});
+  }else if(production&&process.env.ALLOW_REGISTRATION!=='true'){
+   return res.status(503).json({error:'Registration is closed pending safeguarding and email verification setup.'});
+  }
+  const data=registration.parse(req.body);
+  if(!demo&&production&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});
+  const salt=randomBytes(16).toString('hex');
+  const derived=await scrypt(data.password,salt,64);
+  const u={id:randomUUID(),...data,role:'student'};
+  try{
+   await db.context(u.id,()=>db.transaction(async()=>{
+    await db.run('INSERT INTO users(id,email,password_hash,name,role,level,created_at) VALUES(?,?,?,?,?,?,?)',u.id,u.email,`${salt}:${derived.toString('hex')}`,u.name,u.role,u.level,new Date().toISOString());
+    await audit(u.id,demo?'account.created.teacher-demo':'account.created.consent-attested');
+    await safety.profile(u);
+    if(demo){
+     if(!teacherDemo.active())throw new SafetyError('demo_ended',403,'The teacher demo invitation has expired.');
+     await db.run("UPDATE safety_profiles SET age_band='adult',assurance='verified',assured_until=?,method=?,evidence_hash=?,ai_paused=0 WHERE user_id=?",teacherDemo.expiresAt,teacherDemoMethod,teacherDemo.inviteHash,u.id);
+    }
+    await session(res,u);
+   }));
+  }catch(error){
+   if(error.code==='23505'||/unique/i.test(error.message))return res.status(409).json({error:'Unable to create account with these details. If you already registered, sign in.'});
+   throw error;
+  }
+  res.status(201).json(profile(u));
+ }));
  app.post('/api/auth/login',authLimit,safe(async(req,res)=>{const data=credentials.parse(req.body);const u=await db.get('SELECT * FROM users WHERE email=?',data.email);const [salt,key]=(u?.password_hash||`${'0'.repeat(32)}:${'0'.repeat(128)}`).split(':');const derived=await scrypt(data.password,salt,64);if(!u||!timingSafeEqual(Buffer.from(key,'hex'),derived))return res.status(401).json({error:'Email or password is incorrect.'});if((await db.context(u.id,()=>db.get('SELECT disabled FROM safety_account_access WHERE user_id=?',u.id)))?.disabled)return res.status(401).json({error:'Account access is suspended.'});await session(res,u);await audit(u.id,'account.login');res.json(profile(u))}));
  app.get('/api/auth/me',auth,(req,res)=>res.json(profile(req.user)));
  app.patch('/api/account/profile',auth,safe(async(req,res)=>{const data=z.object({level:z.enum(levels)}).parse(req.body);await safety.profile(req.user);await db.transaction(async tx=>{await tx.run('UPDATE users SET level=? WHERE id=?',data.level,req.user.id);await tx.run('INSERT INTO audit_logs(id,user_id,event,created_at) VALUES(?,?,?,?)',randomUUID(),req.user.id,'profile.level.updated',new Date().toISOString());});res.json(profile({...req.user,level:data.level}));}));
