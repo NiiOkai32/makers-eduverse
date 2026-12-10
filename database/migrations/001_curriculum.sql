@@ -1,0 +1,28 @@
+-- Idempotent PostgreSQL curriculum and institutional foundation. Runtime tables are bootstrapped by store.mjs.
+CREATE TABLE IF NOT EXISTS schools(id UUID PRIMARY KEY,name TEXT NOT NULL,country_code CHAR(2) NOT NULL DEFAULT 'GH');
+CREATE TABLE IF NOT EXISTS school_memberships(school_id UUID NOT NULL REFERENCES schools(id),user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL CHECK(role IN ('student','teacher','school_admin')),PRIMARY KEY(school_id,user_id));
+CREATE TABLE IF NOT EXISTS academic_years(id UUID PRIMARY KEY,school_id UUID NOT NULL REFERENCES schools(id),label TEXT NOT NULL,starts_on DATE NOT NULL,ends_on DATE NOT NULL,CHECK(ends_on>starts_on));
+CREATE TABLE IF NOT EXISTS classrooms(id UUID PRIMARY KEY,school_id UUID NOT NULL REFERENCES schools(id),academic_year_id UUID REFERENCES academic_years(id),name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS enrolments(classroom_id UUID REFERENCES classrooms(id),student_id TEXT REFERENCES users(id) ON DELETE CASCADE,PRIMARY KEY(classroom_id,student_id));
+CREATE TABLE IF NOT EXISTS guardian_links(guardian_id TEXT REFERENCES users(id),student_id TEXT REFERENCES users(id) ON DELETE CASCADE,verified_at TIMESTAMPTZ,PRIMARY KEY(guardian_id,student_id));
+CREATE TABLE IF NOT EXISTS curriculum_sources(id TEXT PRIMARY KEY,url TEXT NOT NULL UNIQUE,title TEXT NOT NULL,publisher TEXT NOT NULL,license_status TEXT NOT NULL DEFAULT 'review-required');
+CREATE TABLE IF NOT EXISTS curriculum_versions(id UUID PRIMARY KEY,source_id TEXT REFERENCES curriculum_sources(id),sha256 CHAR(64) NOT NULL UNIQUE,published_on DATE,retrieved_at TIMESTAMPTZ NOT NULL,cohort_notes TEXT,status TEXT NOT NULL CHECK(status IN ('extracted','reviewed','approved','superseded')));
+CREATE TABLE IF NOT EXISTS subjects(id UUID PRIMARY KEY,country_code CHAR(2) NOT NULL DEFAULT 'GH',title TEXT NOT NULL,stage TEXT NOT NULL,UNIQUE(country_code,title,stage));
+CREATE TABLE IF NOT EXISTS strands(id UUID PRIMARY KEY,subject_id UUID NOT NULL REFERENCES subjects(id),version_id UUID NOT NULL REFERENCES curriculum_versions(id),title TEXT NOT NULL,reference_code TEXT);
+CREATE TABLE IF NOT EXISTS sub_strands(id UUID PRIMARY KEY,strand_id UUID NOT NULL REFERENCES strands(id),title TEXT NOT NULL,reference_code TEXT);
+CREATE TABLE IF NOT EXISTS content_standards(id UUID PRIMARY KEY,sub_strand_id UUID NOT NULL REFERENCES sub_strands(id),reference_code TEXT NOT NULL,description TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS learning_indicators(id UUID PRIMARY KEY,standard_id UUID NOT NULL REFERENCES content_standards(id),version_id UUID NOT NULL REFERENCES curriculum_versions(id),reference_code TEXT NOT NULL,description TEXT NOT NULL,source_page INTEGER NOT NULL CHECK(source_page>0),reviewed_by TEXT REFERENCES users(id),reviewed_at TIMESTAMPTZ,UNIQUE(version_id,reference_code));
+CREATE TABLE IF NOT EXISTS lessons(id UUID PRIMARY KEY,subject_id UUID NOT NULL REFERENCES subjects(id),title TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS lesson_versions(id UUID PRIMARY KEY,lesson_id UUID NOT NULL REFERENCES lessons(id),version INTEGER NOT NULL CHECK(version>0),components JSONB NOT NULL,status TEXT NOT NULL CHECK(status IN ('draft','review','approved','published','archived')),author_id TEXT REFERENCES users(id),publish_at TIMESTAMPTZ,UNIQUE(lesson_id,version));
+CREATE TABLE IF NOT EXISTS lesson_indicator_mappings(lesson_version_id UUID REFERENCES lesson_versions(id),indicator_id UUID REFERENCES learning_indicators(id),PRIMARY KEY(lesson_version_id,indicator_id));
+CREATE TABLE IF NOT EXISTS content_reviews(id UUID PRIMARY KEY,lesson_version_id UUID NOT NULL REFERENCES lesson_versions(id),reviewer_id TEXT NOT NULL REFERENCES users(id),decision TEXT NOT NULL CHECK(decision IN ('approved','changes-requested')),notes TEXT,created_at TIMESTAMPTZ NOT NULL);
+CREATE TABLE IF NOT EXISTS prerequisites(indicator_id UUID REFERENCES learning_indicators(id),prerequisite_id UUID REFERENCES learning_indicators(id),PRIMARY KEY(indicator_id,prerequisite_id),CHECK(indicator_id<>prerequisite_id));
+CREATE TABLE IF NOT EXISTS question_banks(id UUID PRIMARY KEY,subject_id UUID REFERENCES subjects(id),name TEXT NOT NULL,license_status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS questions(id UUID PRIMARY KEY,bank_id UUID REFERENCES question_banks(id),version INTEGER NOT NULL,kind TEXT NOT NULL,prompt JSONB NOT NULL,scoring JSONB NOT NULL);
+CREATE TABLE IF NOT EXISTS assessments(id UUID PRIMARY KEY,title TEXT NOT NULL,classroom_id UUID REFERENCES classrooms(id),duration_seconds INTEGER CHECK(duration_seconds>0));
+CREATE TABLE IF NOT EXISTS assessment_questions(assessment_id UUID REFERENCES assessments(id),question_id UUID REFERENCES questions(id),position INTEGER NOT NULL,PRIMARY KEY(assessment_id,question_id));
+CREATE TABLE IF NOT EXISTS assignments(id UUID PRIMARY KEY,assessment_id UUID REFERENCES assessments(id),classroom_id UUID REFERENCES classrooms(id),due_at TIMESTAMPTZ NOT NULL);
+CREATE TABLE IF NOT EXISTS media_assets(id UUID PRIMARY KEY,owner_id TEXT REFERENCES users(id),storage_key TEXT NOT NULL,mime_type TEXT NOT NULL,license TEXT NOT NULL,review_status TEXT NOT NULL DEFAULT 'pending');
+CREATE TABLE IF NOT EXISTS ai_usage(id UUID PRIMARY KEY,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,provider TEXT NOT NULL,input_tokens INTEGER NOT NULL CHECK(input_tokens>=0),output_tokens INTEGER NOT NULL CHECK(output_tokens>=0),created_at TIMESTAMPTZ NOT NULL);
+CREATE INDEX IF NOT EXISTS indicators_version ON learning_indicators(version_id);
+CREATE INDEX IF NOT EXISTS school_members_user ON school_memberships(user_id);

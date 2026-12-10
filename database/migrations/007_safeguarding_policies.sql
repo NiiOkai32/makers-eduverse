@@ -1,0 +1,57 @@
+ALTER TABLE safety_guardian_links ADD COLUMN IF NOT EXISTS expires_at BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE safety_enrolments ADD COLUMN IF NOT EXISTS teacher_id TEXT NOT NULL DEFAULT '';
+-- Defence in depth. API authorization and recent MFA are also mandatory.
+-- PostgreSQL deployment/role tests remain a staging release gate.
+CREATE OR REPLACE FUNCTION makers_role() RETURNS TEXT LANGUAGE SQL STABLE AS $$ SELECT role FROM users WHERE id=current_setting('makers.user_id',true) $$;
+ALTER TABLE safety_profiles ENABLE ROW LEVEL SECURITY; ALTER TABLE safety_profiles FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS profile_access ON safety_profiles;
+CREATE POLICY profile_access ON safety_profiles USING(user_id=current_setting('makers.user_id',true) OR makers_role() IN ('verification_officer','platform_admin') OR EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.student_id=safety_profiles.user_id AND l.guardian_id=current_setting('makers.user_id',true) AND l.status='verified') OR EXISTS(SELECT 1 FROM safety_enrolments e JOIN safety_classrooms c ON c.id=e.classroom_id WHERE e.student_id=safety_profiles.user_id AND c.teacher_id=current_setting('makers.user_id',true))) WITH CHECK(user_id=current_setting('makers.user_id',true) OR makers_role()='verification_officer');
+DO $$ DECLARE t TEXT; BEGIN
+ FOREACH t IN ARRAY ARRAY['guardian_verifications','safety_link_invites','safety_guardian_links','safety_consents','safety_controls','safety_usage','safety_incidents','safety_case_events','safety_notifications','safety_privacy_requests','safety_settings','safety_resources','safety_mfa','safety_mfa_sessions','safety_classrooms','safety_enrolments','safety_assignments','safety_account_access'] LOOP
+  EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY',t);EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY',t);
+ END LOOP;
+END $$;
+DROP POLICY IF EXISTS guardian_access ON guardian_verifications;
+CREATE POLICY guardian_access ON guardian_verifications USING(user_id=current_setting('makers.user_id',true) OR makers_role()='verification_officer' OR EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.guardian_id=guardian_verifications.user_id AND (l.student_id=current_setting('makers.user_id',true) OR makers_role()='safeguarding_officer'))) WITH CHECK(user_id=current_setting('makers.user_id',true) OR makers_role()='verification_officer');
+DROP POLICY IF EXISTS invite_access ON safety_link_invites;
+CREATE POLICY invite_access ON safety_link_invites USING(student_id=current_setting('makers.user_id',true) OR makers_role() IN ('guardian','guardian_applicant','platform_admin')) WITH CHECK(student_id=current_setting('makers.user_id',true) OR makers_role() IN ('guardian','guardian_applicant','platform_admin'));
+DROP POLICY IF EXISTS link_access ON safety_guardian_links;
+CREATE POLICY link_access ON safety_guardian_links USING(guardian_id=current_setting('makers.user_id',true) OR student_id=current_setting('makers.user_id',true) OR makers_role() IN ('verification_officer','safeguarding_officer')) WITH CHECK(guardian_id=current_setting('makers.user_id',true) OR makers_role()='verification_officer');
+DROP POLICY IF EXISTS consent_access ON safety_consents;
+CREATE POLICY consent_access ON safety_consents USING(makers_role()='platform_admin' OR EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.id=link_id AND (l.guardian_id=current_setting('makers.user_id',true) OR l.student_id=current_setting('makers.user_id',true)))) WITH CHECK(actor_id=current_setting('makers.user_id',true) AND EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.id=link_id AND l.guardian_id=current_setting('makers.user_id',true) AND l.status='verified'));
+DROP POLICY IF EXISTS controls_access ON safety_controls;
+CREATE POLICY controls_access ON safety_controls USING(EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.id=link_id AND (l.guardian_id=current_setting('makers.user_id',true) OR l.student_id=current_setting('makers.user_id',true)))) WITH CHECK(EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.id=link_id AND l.guardian_id=current_setting('makers.user_id',true) AND l.status='verified'));
+DROP POLICY IF EXISTS usage_access ON safety_usage;
+CREATE POLICY usage_access ON safety_usage USING(user_id=current_setting('makers.user_id',true) OR makers_role()='platform_admin' OR EXISTS(SELECT 1 FROM safety_guardian_links l WHERE l.student_id=safety_usage.user_id AND l.guardian_id=current_setting('makers.user_id',true) AND l.status='verified') OR EXISTS(SELECT 1 FROM safety_enrolments e JOIN safety_classrooms c ON c.id=e.classroom_id WHERE e.student_id=safety_usage.user_id AND c.teacher_id=current_setting('makers.user_id',true))) WITH CHECK(user_id=current_setting('makers.user_id',true));
+DROP POLICY IF EXISTS incident_read ON safety_incidents; DROP POLICY IF EXISTS incident_create ON safety_incidents; DROP POLICY IF EXISTS incident_manage ON safety_incidents;
+CREATE POLICY incident_read ON safety_incidents FOR SELECT USING(makers_role()='safeguarding_officer');
+CREATE POLICY incident_create ON safety_incidents FOR INSERT WITH CHECK(student_id=current_setting('makers.user_id',true));
+CREATE POLICY incident_manage ON safety_incidents FOR UPDATE USING(makers_role()='safeguarding_officer') WITH CHECK(makers_role()='safeguarding_officer');
+DROP POLICY IF EXISTS incident_purge ON safety_incidents;
+CREATE POLICY incident_purge ON safety_incidents FOR DELETE USING(makers_role()='platform_admin' AND status='closed' AND legal_hold=0);
+DROP POLICY IF EXISTS case_access ON safety_case_events;
+CREATE POLICY case_access ON safety_case_events USING(makers_role()='safeguarding_officer') WITH CHECK(makers_role()='safeguarding_officer');
+DROP POLICY IF EXISTS notification_access ON safety_notifications;
+CREATE POLICY notification_access ON safety_notifications USING(guardian_id=current_setting('makers.user_id',true) OR makers_role()='safeguarding_officer') WITH CHECK(makers_role()='safeguarding_officer');
+DROP POLICY IF EXISTS privacy_access ON safety_privacy_requests;
+CREATE POLICY privacy_access ON safety_privacy_requests USING(requester_id=current_setting('makers.user_id',true) OR makers_role()='privacy_officer') WITH CHECK(requester_id=current_setting('makers.user_id',true) OR makers_role()='privacy_officer');
+DROP POLICY IF EXISTS settings_read ON safety_settings;DROP POLICY IF EXISTS settings_write ON safety_settings;
+CREATE POLICY settings_read ON safety_settings FOR SELECT USING(true);
+CREATE POLICY settings_write ON safety_settings FOR UPDATE USING(makers_role()='platform_admin') WITH CHECK(makers_role()='platform_admin');
+DROP POLICY IF EXISTS resource_read ON safety_resources; DROP POLICY IF EXISTS resource_write ON safety_resources;
+CREATE POLICY resource_read ON safety_resources FOR SELECT USING(status='verified' OR makers_role()='safeguarding_officer');
+CREATE POLICY resource_write ON safety_resources FOR ALL USING(makers_role()='safeguarding_officer') WITH CHECK(makers_role()='safeguarding_officer');
+DROP POLICY IF EXISTS mfa_access ON safety_mfa;
+CREATE POLICY mfa_access ON safety_mfa USING(user_id=current_setting('makers.user_id',true)) WITH CHECK(user_id=current_setting('makers.user_id',true));
+DROP POLICY IF EXISTS mfa_session_access ON safety_mfa_sessions;
+CREATE POLICY mfa_session_access ON safety_mfa_sessions USING(user_id=current_setting('makers.user_id',true)) WITH CHECK(user_id=current_setting('makers.user_id',true));
+DROP POLICY IF EXISTS classroom_access ON safety_classrooms;
+CREATE POLICY classroom_access ON safety_classrooms USING(teacher_id=current_setting('makers.user_id',true) OR makers_role()='platform_admin' OR EXISTS(SELECT 1 FROM safety_enrolments e WHERE e.classroom_id=safety_classrooms.id AND e.student_id=current_setting('makers.user_id',true))) WITH CHECK(teacher_id=current_setting('makers.user_id',true) OR makers_role()='platform_admin');
+DROP POLICY IF EXISTS enrolment_access ON safety_enrolments;
+CREATE POLICY enrolment_access ON safety_enrolments USING(student_id=current_setting('makers.user_id',true) OR teacher_id=current_setting('makers.user_id',true) OR makers_role()='platform_admin') WITH CHECK(makers_role()='platform_admin');
+DROP POLICY IF EXISTS assignment_access ON safety_assignments;
+CREATE POLICY assignment_access ON safety_assignments USING(makers_role()='platform_admin' OR EXISTS(SELECT 1 FROM safety_classrooms c WHERE c.id=safety_assignments.classroom_id AND c.teacher_id=current_setting('makers.user_id',true)) OR EXISTS(SELECT 1 FROM safety_enrolments e WHERE e.classroom_id=safety_assignments.classroom_id AND e.student_id=current_setting('makers.user_id',true))) WITH CHECK(EXISTS(SELECT 1 FROM safety_classrooms c WHERE c.id=safety_assignments.classroom_id AND c.teacher_id=current_setting('makers.user_id',true)));
+DROP POLICY IF EXISTS account_access ON safety_account_access;
+CREATE POLICY account_access ON safety_account_access USING(user_id=current_setting('makers.user_id',true) OR makers_role()='platform_admin') WITH CHECK(makers_role()='platform_admin');
+DROP POLICY IF EXISTS supervised_progress ON attempts;
+CREATE POLICY supervised_progress ON attempts FOR SELECT USING(EXISTS(SELECT 1 FROM safety_guardian_links l JOIN guardian_verifications v ON v.user_id=l.guardian_id WHERE l.student_id=attempts.user_id AND l.guardian_id=current_setting('makers.user_id',true) AND l.status='verified' AND l.expires_at>CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP)*1000 AS BIGINT) AND v.status='verified' AND v.expires_at>CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP)*1000 AS BIGINT)) OR EXISTS(SELECT 1 FROM safety_enrolments e WHERE e.student_id=attempts.user_id AND e.teacher_id=current_setting('makers.user_id',true)));

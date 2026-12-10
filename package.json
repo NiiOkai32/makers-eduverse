@@ -1,0 +1,59 @@
+{
+  "name": "makers-eduverse",
+  "private": true,
+  "version": "0.13.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc --noEmit && vite build --config apps/web/vite.config.ts && node scripts/offline.mjs",
+    "start": "node --env-file-if-exists=.env apps/api/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "ingest": "node apps/worker/ingest.mjs",
+    "test:browser": "node tests/browser.e2e.mjs",
+    "curriculum:import": "node scripts/import-curriculum.mjs",
+    "curriculum:report": "node scripts/curriculum-report.mjs",
+    "test:curriculum-browser": "node tests/curriculum.browser.mjs",
+    "curriculum:reparse": "node scripts/reparse-curriculum.mjs",
+    "test:labs-browser": "node tests/labs.browser.mjs",
+    "test:primary-browser": "node tests/primary.browser.mjs",
+    "test:resources-browser": "node tests/resources.browser.mjs",
+    "labs:audit": "node scripts/lab-curriculum-audit.mjs",
+    "test:experiments-browser": "node tests/experiments.browser.mjs",
+    "test:reproduction-browser": "node tests/reproduction.browser.mjs",
+    "test:chat-browser": "node tests/chat.browser.mjs",
+    "test:safety-browser": "node tests/safety.browser.mjs",
+    "test:pathways-browser": "node tests/pathways.browser.mjs",
+    "test:review-browser": "node tests/personal-review.browser.mjs",
+    "test:studio-browser": "node tests/student-studio.browser.mjs",
+    "test:guide-browser": "node tests/app-guide.browser.mjs",
+    "test:subjects-browser": "node tests/subjects.browser.mjs",
+    "subjects:audit": "node scripts/subject-coverage.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.577.0",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.18.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

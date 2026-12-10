@@ -1,0 +1,16 @@
+{
+  "reviewStatus": "source-page-checked, educational mapping pending",
+  "sources": {
+    "lowerPrimaryMath": {"url":"https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/05/MATHEMATICS-BASIC-B1-B3.pdf","sha256":"8912379bc2d80175dd2de542fc4ec8e16a0eb413276985b303fa2128edc7873a"},
+    "upperPrimaryMath": {"url":"https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/05/MATHEMATICS-BASIC-B4-B6-2.pdf","sha256":"2157c2b62d96824b4f8fc1b4c9d6c83bd4e596013678b179ef680ad9e4987b30"},
+    "jhsMath": {"url":"https://curriculumresources.edu.gh/jhs/wp-content/uploads/2026/08/MATHEMATICS-JHS1-JHS3.pdf","sha256":"220a7c1d435ecb4d81bd90bd081c44038aeab3a28a5e9f888128a4b450ef4bd2"},
+    "shsMath": {"url":"https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Mathematics-Curriculum.pdf","sha256":"6c0b53dc3c8b58a0743e3c9883578291f2b01d6f6072e352014f30eb4c6c2cfa"}
+  },
+  "evidence": {
+    "basic-2-place-value":{"source":"lowerPrimaryMath","code":"B2.1.1.1.4","page":41,"note":"Tens and ones correspond to the place-value focus. Check range and assessment evidence before publishing."},
+    "basic-4-fractions":{"source":"upperPrimaryMath","code":"B4.1.3.1.1","page":37,"note":"The document includes unit fractions on a number line. Check whether the existing equal-parts activity covers this full objective."},
+    "fractions":{"source":"jhsMath","code":"B7.1.3.1.1","page":47,"note":"Benchmark fractions, percentages and decimals are related. The current lesson covers only part of this outcome."},
+    "quadratics":{"source":"shsMath","code":"3.2.2.LI.1","page":314,"note":"The inspected source places this quadratic equation outcome in SHS 3. The current SHS 1 activity needs placement review and remains an extension.","placementReview":true},
+    "shs-2-right-triangle-trigonometry":{"source":"jhsMath","code":"B8.3.2.1.5","page":175,"note":"The inspected JHS 2 source includes foundations for right-triangle ratios. Review the existing SHS 2 lesson as revision or extension and check the applicable SHS indicator.","placementReview":true}
+  }
+}

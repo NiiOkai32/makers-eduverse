@@ -1,0 +1,7 @@
+﻿.reading-preferences{margin-top:18px}.reading-preferences label{display:flex;gap:10px;align-items:center;margin:10px 0}.reading-preferences input{width:auto}
+[data-reading-size=large] :is(.lesson-page p,.lesson-page li,.lesson-page label,.pathway p,.pathway li,.pathway label,.personal-review p,.personal-review legend,.personal-review label){font-size:1.17rem;line-height:1.65}
+[data-reading-size=large] :is(.lesson-page,.pathway,.personal-review) button{white-space:normal;line-height:1.4}
+[data-reading-contrast=high][data-theme]{--surface:#fff;--bg:#fff;--ink:#10251b;--muted:#283c33;--green:#12492f;--soft:#edf4ee;--line:#546a5c;color:var(--ink);background:var(--bg)}
+[data-reading-contrast=high][data-theme=dark]{--surface:#111b16;--bg:#080f0b;--ink:#fff;--muted:#dfebe2;--green:#a7f4b9;--soft:#21392a;--line:#abc7b2}
+[data-reading-contrast=high] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--green);outline-offset:3px}
+[data-reading-contrast=high][data-theme=dark] :is(.personal-review,.pathway,.lesson-page,.reading-preferences) .primary{background:#a7f4b9;color:#10251b}

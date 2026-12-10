@@ -1,0 +1,6 @@
+import type {PrimaryActivityDefinition} from '../../../packages/learning/primary.mjs';
+export type Question={id:string;prompt:string;options:string[]};
+export type WorkedExample={title:string;problem:string;steps:string[];answer:string};
+export type Lesson={id:string;title:string;subject:string;level:string;minutes:number;color:string;type:string;description:string;objective:string;example:string;explanation:string;sourceId:string|null;subjectActivity?:string;glossary?:Record<string,string>;activity?:PrimaryActivityDefinition;questions:Question[];sections?:{heading:string;text:string}[];workedExamples?:WorkedExample[];workedExampleCount?:number;practiceCount?:number;commonMistakes?:string[];paperTask?:string;paperHint?:string;paperAnswer?:string;curriculumSource?:{title:string;url:string;sha256:string;status:string}|null};
+
+export type LessonSummary=Pick<Lesson,'id'|'title'|'subject'|'level'|'minutes'|'color'|'type'|'description'|'objective'>&{workedExampleCount:number;practiceCount:number};

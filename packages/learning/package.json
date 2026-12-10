@@ -1,0 +1,1 @@
+{"name":"@makers-eduverse/learning","version":"0.1.0","private":true,"type":"module","description":"Makers EduVerse shared learning and assessment functions","exports":{"./engine":"./engine.mjs","./content":"./content.mjs"}}

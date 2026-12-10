@@ -1,0 +1,10 @@
+export const activities: {id:string;title:string;lessonId:string;focus:string}[];
+export function stallProjection(input:{price:number;unitCost:number;capacity:number;demand:number;rent:number;wages:number;marketing:number}):{sold:number;revenue:number;cost:number;profit:number;breakEven:number|null};
+export type Entry={debit:string;credit:string;pesewas:number};
+export const accounts:string[];
+export const transactions:(Entry&{event:string;reason:string})[];
+export function assessEntry(transaction:Entry&{reason:string},entry:Entry):{correct:boolean;feedback:string};
+export function trialBalance(entries:Entry[]):{account:string;debit:number;credit:number}[];
+export function distanceKm(mapCm:number,denominator:number):number;
+export function linearValue(slope:number,intercept:number,x:number):number;
+export function marketScenario(demandIntercept:number,supplyIntercept:number,postedPrice:number):{price:number|null;quantity:number|null;demand:number;supply:number;excess:number};

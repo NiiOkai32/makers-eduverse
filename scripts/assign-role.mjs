@@ -1,0 +1,6 @@
+import {randomUUID} from 'node:crypto';import {openStore} from '../apps/api/store.mjs';
+// Trusted local development administration. Public registration never accepts a role.
+if(process.env.NODE_ENV==='production')throw new Error('Use your controlled production administration process.');
+const value=k=>process.argv.find(a=>a.startsWith(k+'='))?.slice(k.length+1),email=value('--email')?.toLowerCase(),role=value('--role');
+if(!email||!['student','teacher','parent','school_admin','curriculum_specialist','platform_admin','verification_officer','safeguarding_officer','privacy_officer'].includes(role))throw new Error('Usage: node scripts/assign-role.mjs --email=existing-account@example.com --role=curriculum_specialist');
+const db=await openStore();try{await db.transaction(async tx=>{const u=await tx.get('SELECT id FROM users WHERE email=?',email);if(!u)throw new Error('Account does not exist. Create a development account first.');await tx.run('UPDATE users SET role=? WHERE id=?',role,u.id);await tx.run('DELETE FROM sessions WHERE user_id=?',u.id);await tx.run('INSERT INTO audit_logs(id,user_id,event,created_at) VALUES(?,?,?,?)',randomUUID(),u.id,'trusted-local-role-assignment:'+role,new Date().toISOString());});console.log('Development role assigned. Reload the application to refresh your profile.')}finally{await db.close()}

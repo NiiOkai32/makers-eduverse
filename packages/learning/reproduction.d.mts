@@ -1,0 +1,11 @@
+export type ReproductiveStructure={id:string;name:string;description:string;advanced:string;x:number;y:number};
+export const reproductiveStructures:Record<'male'|'female',ReproductiveStructure[]>;
+export const reproductionSources:{title:string;url:string}[];
+export const spermPath:string[];
+export const developmentStages:{id:string;title:string;text:string;advanced:string}[];
+export const pubertyNotes:{title:string;text:string}[];
+export const healthTopics:{title:string;text:string}[];
+export const hormonePathways:{title:string;text:string}[];
+export const gametogenesis:Record<'sperm'|'oocyte',{title:string;chromosomes:number;text:string}[]>;
+export const reproductionQuestions:{id:string;stages:string[];prompt:string;options:string[];answer:string;explanation:string}[];
+export function cycleAtDay(day:number):{day:number;phase:string;text:string;oestrogen:number;progesterone:number;lh:number;fsh:number;lining:number};

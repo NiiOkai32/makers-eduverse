@@ -1,0 +1,12 @@
+ALTER TABLE studio_preferences ENABLE ROW LEVEL SECURITY;
+ALTER TABLE studio_preferences FORCE ROW LEVEL SECURITY;
+ALTER TABLE studio_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE studio_entries FORCE ROW LEVEL SECURITY;
+ALTER TABLE studio_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE studio_attempts FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS studio_preferences_owner ON studio_preferences;
+CREATE POLICY studio_preferences_owner ON studio_preferences USING(user_id=(SELECT current_setting('makers.user_id',true))) WITH CHECK(user_id=(SELECT current_setting('makers.user_id',true)));
+DROP POLICY IF EXISTS studio_entries_owner ON studio_entries;
+CREATE POLICY studio_entries_owner ON studio_entries USING(user_id=(SELECT current_setting('makers.user_id',true))) WITH CHECK(user_id=(SELECT current_setting('makers.user_id',true)));
+DROP POLICY IF EXISTS studio_attempts_owner ON studio_attempts;
+CREATE POLICY studio_attempts_owner ON studio_attempts USING(user_id=(SELECT current_setting('makers.user_id',true))) WITH CHECK(user_id=(SELECT current_setting('makers.user_id',true)));

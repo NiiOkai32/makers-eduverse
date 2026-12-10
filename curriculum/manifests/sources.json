@@ -1,0 +1,164 @@
+{
+  "platform": "Makers EduVerse",
+  "researchedAt": "2026-12-04",
+  "coverage": {
+    "verifiedPublishedIndicators": 0,
+    "totalVerifiedIndicators": null,
+    "percentage": null
+  },
+  "sources": [
+    {
+      "id": "nacca-ccp",
+      "title": "NaCCA Common Core Programme collection",
+      "url": "https://nacca.gov.gh/common-core-programme-ccp/",
+      "kind": "collection",
+      "stage": "JHS",
+      "status": "official-source-located"
+    },
+    {
+      "id": "nacca-secondary",
+      "title": "NaCCA Secondary Education Curriculum collection",
+      "url": "https://nacca.gov.gh/secondary-education-curriculum/",
+      "kind": "collection",
+      "stage": "SHS/SHTS/STEM",
+      "status": "official-source-located"
+    },
+    {
+      "id": "nacca-ccp-math",
+      "title": "NaCCA Mathematics B7–B9",
+      "url": "https://nacca.gov.gh/wp-content/uploads/2023/06/MATHEMATICS.pdf",
+      "kind": "pdf",
+      "stage": "JHS",
+      "version": "CCP; applicability requires cohort review",
+      "publicationDate": null,
+      "status": "awaiting-download-and-review"
+    },
+    {
+      "id": "nacca-ccp-science",
+      "title": "NaCCA Science B7–B9",
+      "url": "https://nacca.gov.gh/wp-content/uploads/2023/06/SCIENCE.pdf",
+      "kind": "pdf",
+      "stage": "JHS",
+      "publicationDate": null,
+      "status": "awaiting-download-and-review"
+    },
+    {
+      "id": "nacca-shs-math",
+      "title": "NaCCA Mathematics SHS 1–3",
+      "url": "https://nacca.gov.gh/wp-content/uploads/2025/04/Mathematics-Curriculum.pdf",
+      "kind": "pdf",
+      "stage": "SHS",
+      "publicationDate": "2023-09",
+      "status": "awaiting-download-and-review"
+    },
+    {
+      "id": "nacca-combinations",
+      "title": "NaCCA Secondary Subject Combination Guidelines",
+      "url": "https://nacca.gov.gh/subject-combination-guidelines-secondary-education/",
+      "kind": "collection",
+      "stage": "SHS/SHTS/STEM",
+      "status": "official-source-located"
+    },
+    {
+      "id": "moe-resources",
+      "title": "Ministry of Education curriculum resources",
+      "url": "https://curriculumresources.edu.gh/",
+      "kind": "collection",
+      "status": "official-source-located"
+    },
+    {
+      "id": "waec",
+      "title": "WAEC Ghana examination authority",
+      "url": "https://waecgh.org/",
+      "kind": "reference",
+      "status": "exam-guidance-acquisition-pending"
+    },
+    {
+      "id": "ges",
+      "title": "Ghana Education Service",
+      "url": "https://ges.gov.gh/",
+      "kind": "reference",
+      "status": "cohort-transition-verification-pending"
+    },
+    {
+      "id": "moe-shs-index",
+      "title": "Ministry of Education secondary curriculum directory",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/",
+      "kind": "collection",
+      "stage": "SHS",
+      "documentFilter": "curriculum",
+      "status": "downloaded"
+    },
+    {
+      "id": "moe-jhs-index",
+      "title": "Ministry of Education JHS curriculum directory",
+      "url": "https://curriculumresources.edu.gh/jhs/wp-content/uploads/2026/08/",
+      "kind": "collection",
+      "stage": "JHS",
+      "documentFilter": "jhs",
+      "status": "downloaded"
+    },
+    {
+      "id": "moe-shs-mathematics",
+      "title": "Mathematics curriculum for secondary education (SHS 1-3)",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Mathematics-Curriculum.pdf",
+      "kind": "pdf",
+      "stage": "SHS",
+      "subject": "Mathematics",
+      "publicationDate": "2023-09",
+      "status": "downloaded-awaiting-extraction",
+      "discoveredFrom": "https://curriculumresources.edu.gh/trs_year1_mathematics/"
+    },
+    {
+      "id": "moe-jhs-science",
+      "title": "Science curriculum JHS 1-3",
+      "url": "https://curriculumresources.edu.gh/jhs/wp-content/uploads/2026/08/SCIENCE-JHS-1-JHS3-2.pdf",
+      "kind": "pdf",
+      "stage": "JHS",
+      "subject": "Science",
+      "publicationDate": null,
+      "status": "downloaded-awaiting-extraction",
+      "discoveredFrom": "https://curriculumresources.edu.gh/jhs/trs_jhs2_science/"
+    },
+    {
+      "id": "moe-shs-supplement-index",
+      "title": "Ministry of Education additional secondary curricula (2025 upload directory)",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2025/07/",
+      "kind": "collection",
+      "stage": "SHS",
+      "documentFilter": "curriculum",
+      "status": "downloaded"
+    },
+    {
+      "id": "moe-primary-index",
+      "title": "Ministry of Education primary curriculum resources",
+      "url": "https://curriculumresources.edu.gh/basic/trs_basic1/",
+      "kind": "reference",
+      "stage": "Primary",
+      "status": "official-source-located"
+    },
+    {
+      "id": "nacca-primary-index",
+      "title": "NaCCA standards-based primary curriculum (2019)",
+      "url": "https://nacca.gov.gh/learning-areas-subjects/new-standards-based-curriculum-2019/",
+      "kind": "reference",
+      "stage": "Primary",
+      "status": "official-source-located"
+    },
+    {
+      "id": "moe-primary-curricula",
+      "title": "Ministry of Education primary curriculum PDF directory",
+      "url": "https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/05/",
+      "kind": "collection",
+      "stage": "Primary",
+      "documentFilter": "-b",
+      "status": "downloaded"
+    }
+  ],
+  "notes": [
+    "Upload dates do not establish curriculum publication dates.",
+    "No subject combination or examination cohort is approved automatically.",
+    "Official PDF availability does not grant redistribution rights.",
+    "Original development lessons are not counted as verified curriculum coverage."
+  ]
+}

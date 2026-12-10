@@ -1,0 +1,1021 @@
+{
+  "platform": "Makers EduVerse",
+  "scope": "Acquired Primary/JHS Science and SHS Biology, Chemistry, Physics, General Science, Agricultural Science and Biomedical Science documents. Topic matches are not verified indicator mappings.",
+  "method": "Page-text practical-instruction patterns and authored topic keywords; machine detection can miss or overinclude activities. No complete official experiment denominator is asserted.",
+  "documents": [
+    {
+      "title": "SCIENCE B4 B6",
+      "stage": "Primary",
+      "url": "https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/05/SCIENCE-B4-B6.pdf",
+      "sha256": "685774b4feb172a67bcb20ed673d332d399e28026a3fe1245176005ed97b4dcc",
+      "pages": 70
+    },
+    {
+      "title": "BIOMEDICAL SCIENCE Curriculum",
+      "stage": "SHS",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/BIOMEDICAL-SCIENCE-Curriculum.pdf",
+      "sha256": "9b11929c6bd4a3841451684e316d5c4511b23f9ebbdb5e6571821f066ef3fe9f",
+      "pages": 103
+    },
+    {
+      "title": "Biology Curriculum",
+      "stage": "SHS",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Biology-Curriculum.pdf",
+      "sha256": "2beb70bb777e87588b4ad427bcceb707e1ee7f27331cdb4437292d5ffc667715",
+      "pages": 120
+    },
+    {
+      "title": "Chemistry Curriculum",
+      "stage": "SHS",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Chemistry-Curriculum.pdf",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "pages": 116
+    },
+    {
+      "title": "SCIENCE B1 B3",
+      "stage": "Primary",
+      "url": "https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/05/SCIENCE-B1-B3.pdf",
+      "sha256": "5dd30b0e982f9ebb8493ba2d43141ccab310638e01ed120d4d24f6078b11f806",
+      "pages": 72
+    },
+    {
+      "title": "Physics Curriculum",
+      "stage": "SHS",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Physics-Curriculum.pdf",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "pages": 204
+    },
+    {
+      "title": "Agricultural Science Curriculum",
+      "stage": "SHS",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Agricultural-Science-Curriculum.pdf",
+      "sha256": "d5d77ecee4470a0bd6903b723331240be93defcf21e50eb3021859c41d8c7010",
+      "pages": 98
+    },
+    {
+      "title": "GENERAL SCIENCE Curriculum",
+      "stage": "SHS",
+      "url": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/GENERAL-SCIENCE-Curriculum.pdf",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "pages": 118
+    },
+    {
+      "title": "Science",
+      "stage": "JHS",
+      "url": "https://curriculumresources.edu.gh/jhs/wp-content/uploads/2026/08/SCIENCE-JHS-1-JHS3-2.pdf",
+      "sha256": "10e9fbec7adff109f4e1a67301c1f87a4b7cd62a39d9c3d9b2116314a34728b8",
+      "pages": 170
+    }
+  ],
+  "experimentCount": 150,
+  "customActivityCount": 2,
+  "requestedExtensions": [
+    {
+      "id": "human-reproduction-jhs",
+      "stages": [
+        "JHS"
+      ],
+      "status": "requested-extension-awaiting-mapping"
+    }
+  ],
+  "modelCount": 97,
+  "candidates": [
+    {
+      "id": "f3a01a1de9a8e260",
+      "sha256": "685774b4feb172a67bcb20ed673d332d399e28026a3fe1245176005ed97b4dcc",
+      "page": 32,
+      "experimentIds": [
+        "water-cycle",
+        "separation-evaporation",
+        "melting-boiling"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "5aaeece79d2d2545",
+      "sha256": "685774b4feb172a67bcb20ed673d332d399e28026a3fe1245176005ed97b4dcc",
+      "page": 42,
+      "experimentIds": [
+        "plant-growth",
+        "day-night",
+        "water-cycle",
+        "separation-evaporation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "625facecd4e6cd70",
+      "sha256": "685774b4feb172a67bcb20ed673d332d399e28026a3fe1245176005ed97b4dcc",
+      "page": 59,
+      "experimentIds": [
+        "plant-growth",
+        "life-cycles",
+        "water-treatment",
+        "separation-filtration"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "2ee808218b1c61c3",
+      "sha256": "9b11929c6bd4a3841451684e316d5c4511b23f9ebbdb5e6571821f066ef3fe9f",
+      "page": 87,
+      "experimentIds": [
+        "lab-risk-planning",
+        "standing-waves",
+        "logic-gates",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "cb0d7653782c9fa6",
+      "sha256": "9b11929c6bd4a3841451684e316d5c4511b23f9ebbdb5e6571821f066ef3fe9f",
+      "page": 102,
+      "experimentIds": [
+        "diagnostic-performance",
+        "logic-gates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "0b57570a4f61863a",
+      "sha256": "2beb70bb777e87588b4ad427bcceb707e1ee7f27331cdb4437292d5ffc667715",
+      "page": 38,
+      "experimentIds": [
+        "cells",
+        "plant-transport",
+        "motion-graphs",
+        "standing-waves"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "19f85ed79fc1192a",
+      "sha256": "2beb70bb777e87588b4ad427bcceb707e1ee7f27331cdb4437292d5ffc667715",
+      "page": 63,
+      "experimentIds": [
+        "cells",
+        "microscopy",
+        "osmosis",
+        "diffusion",
+        "plant-growth",
+        "mammal-anatomy",
+        "flower-anatomy",
+        "monocot-dicot",
+        "standing-waves"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "8c512d8d17c335cf",
+      "sha256": "2beb70bb777e87588b4ad427bcceb707e1ee7f27331cdb4437292d5ffc667715",
+      "page": 87,
+      "experimentIds": [
+        "photosynthesis-light",
+        "photosynthesis-carbon",
+        "leaf-starch",
+        "plant-transport",
+        "ring-experiment",
+        "flower-anatomy",
+        "standing-waves"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "128fa5f0b3eb393e",
+      "sha256": "2beb70bb777e87588b4ad427bcceb707e1ee7f27331cdb4437292d5ffc667715",
+      "page": 88,
+      "experimentIds": [
+        "photosynthesis-light",
+        "photosynthesis-carbon",
+        "leaf-starch",
+        "monocot-dicot",
+        "motion-graphs"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "93f7e6dacdd6d00a",
+      "sha256": "2beb70bb777e87588b4ad427bcceb707e1ee7f27331cdb4437292d5ffc667715",
+      "page": 119,
+      "experimentIds": [
+        "human-reproduction-shs",
+        "germination",
+        "flower-anatomy",
+        "motion-graphs",
+        "standing-waves",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "6075a825161158c7",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 27,
+      "experimentIds": [
+        "logic-gates",
+        "gas-tests",
+        "gas-preparation",
+        "acid-base-stoichiometry",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "4712c419eb4ddb63",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 38,
+      "experimentIds": [
+        "ph",
+        "density",
+        "motion-graphs",
+        "standing-waves",
+        "salt-preparation",
+        "conservation-mass",
+        "organic-elemental",
+        "metal-reactivity",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "447103886602ddc9",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 40,
+      "experimentIds": [
+        "density",
+        "motion-graphs",
+        "standing-waves",
+        "melting-boiling",
+        "gas-laws",
+        "gas-preparation",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "a28ff0e7bf2dc99d",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 41,
+      "experimentIds": [
+        "diffusion",
+        "density",
+        "liquid-pressure",
+        "latent-fusion",
+        "standing-waves",
+        "separation-filtration",
+        "gas-laws",
+        "gas-effusion",
+        "gas-tests"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "a7327b7fb265f36d",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 42,
+      "experimentIds": [
+        "liquid-pressure",
+        "standing-waves",
+        "gas-laws",
+        "gas-tests",
+        "cation-tests"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "4b0def359172934c",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 43,
+      "experimentIds": [
+        "melting-boiling",
+        "gas-tests",
+        "gas-preparation",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "a6b1e1f9401c441e",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 45,
+      "experimentIds": [
+        "photosynthesis-carbon",
+        "liquid-pressure",
+        "standing-waves",
+        "separation-filtration",
+        "solubility",
+        "salt-preparation",
+        "anion-tests",
+        "organic-unsaturation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "5411a9b570c56609",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 46,
+      "experimentIds": [
+        "thermometry",
+        "standing-waves",
+        "solubility",
+        "salt-preparation",
+        "crystallisation",
+        "cation-tests",
+        "anion-tests",
+        "redox-iron",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "cb4223e7f7716f99",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 57,
+      "experimentIds": [
+        "standing-waves",
+        "logic-gates",
+        "separation-filtration",
+        "distillation",
+        "fractional-distillation",
+        "chromatography",
+        "crystallisation",
+        "melting-boiling",
+        "gas-tests",
+        "organic-elemental",
+        "cation-tests",
+        "anion-tests"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "e62b7a677e32f92d",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 62,
+      "experimentIds": [
+        "motion-graphs",
+        "logic-gates",
+        "reaction-calorimetry",
+        "hess-law"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "329f037803a74351",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 63,
+      "experimentIds": [
+        "collisions",
+        "logic-gates",
+        "reaction-rates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "4e8999e793be2154",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 64,
+      "experimentIds": [
+        "food-starch",
+        "food-sugars",
+        "food-protein",
+        "food-lipid",
+        "standing-waves",
+        "reaction-calorimetry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "a67bf485af9c4e18",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 65,
+      "experimentIds": [
+        "plant-transport",
+        "food-starch",
+        "food-sugars",
+        "food-protein",
+        "food-lipid",
+        "thermometry",
+        "standing-waves",
+        "logic-gates",
+        "reaction-calorimetry",
+        "hess-law",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "c2c51ac6749e3ca6",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 66,
+      "experimentIds": [
+        "standing-waves",
+        "cation-tests",
+        "reaction-rates",
+        "catalysis",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "ef9db78301b2de58",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 70,
+      "experimentIds": [
+        "atoms",
+        "ph",
+        "logic-gates",
+        "salt-preparation",
+        "crystallisation",
+        "solution-conductivity",
+        "chemical-equilibrium",
+        "acid-base-titration",
+        "acid-base-stoichiometry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "4f46eceb55fd20b2",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 71,
+      "experimentIds": [
+        "liquid-pressure",
+        "standing-waves",
+        "cation-tests",
+        "catalysis",
+        "chemical-equilibrium"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "51122a9fc148e387",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 73,
+      "experimentIds": [
+        "ph",
+        "standing-waves",
+        "salt-preparation",
+        "gas-tests",
+        "cation-tests",
+        "acid-base-titration",
+        "redox-iron",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "e88be2b0493c46da",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 74,
+      "experimentIds": [
+        "ph",
+        "enzyme-activity",
+        "thermometry",
+        "standing-waves",
+        "salt-preparation",
+        "cation-tests",
+        "solution-conductivity",
+        "reaction-rates",
+        "reaction-calorimetry",
+        "weak-acid-titration"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "a3327a8c6c020cef",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 79,
+      "experimentIds": [
+        "thermal-stability"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "c0670e6d65cb2c88",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 91,
+      "experimentIds": [
+        "ph",
+        "yeast-fermentation",
+        "density",
+        "standing-waves",
+        "solubility",
+        "melting-boiling",
+        "organic-oxidation",
+        "organic-acids",
+        "esterification",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "e86fc5e62fd20bfd",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 92,
+      "experimentIds": [
+        "ph",
+        "food-starch",
+        "food-sugars",
+        "food-protein",
+        "food-lipid",
+        "distillation",
+        "organic-unsaturation",
+        "organic-oxidation",
+        "organic-acids",
+        "esterification",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "a6a69fcfa3029f48",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 96,
+      "experimentIds": [
+        "cells",
+        "logic-gates",
+        "acid-base-titration",
+        "acid-base-stoichiometry",
+        "metal-reactivity",
+        "voltaic-cell",
+        "electrolysis",
+        "rusting"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "03b4cba53202d380",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 101,
+      "experimentIds": [
+        "cells",
+        "photosynthesis-light",
+        "photosynthesis-carbon",
+        "leaf-starch",
+        "density",
+        "motion-graphs",
+        "standing-waves",
+        "gas-tests",
+        "acid-base-titration",
+        "metal-reactivity",
+        "organic-oxidation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "2afe42ef122e837e",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 102,
+      "experimentIds": [
+        "cells",
+        "standing-waves",
+        "cation-tests",
+        "catalysis",
+        "acid-base-titration",
+        "acid-base-stoichiometry",
+        "redox-iron",
+        "redox-oxalate",
+        "redox-iodine",
+        "organic-oxidation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "5a1529439b31dc5d",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 103,
+      "experimentIds": [
+        "cells",
+        "liquid-pressure",
+        "gas-tests",
+        "solution-conductivity",
+        "voltaic-cell",
+        "organic-oxidation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "1a63c1fa1d48ba99",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 104,
+      "experimentIds": [
+        "cells",
+        "standing-waves",
+        "logic-gates",
+        "salt-preparation",
+        "gas-tests",
+        "cation-tests",
+        "electrolysis",
+        "electroplating",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "319f4464470c9da4",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 105,
+      "experimentIds": [
+        "cells",
+        "leaf-starch",
+        "food-starch",
+        "standing-waves",
+        "induction",
+        "redox-iron",
+        "electrolysis",
+        "rusting"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "01a9bd4844dbbd34",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 108,
+      "experimentIds": [
+        "standing-waves",
+        "magnets",
+        "gas-tests",
+        "cation-tests",
+        "catalysis",
+        "organic-oxidation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "20e0a54f50acd7b6",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 110,
+      "experimentIds": [
+        "ph",
+        "food-lipid",
+        "mirror",
+        "water-cycle",
+        "soap-hard-water"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "3e21a1412c7ae5a7",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 112,
+      "experimentIds": [
+        "ph",
+        "food-lipid",
+        "standing-waves",
+        "logic-gates",
+        "organic-acids",
+        "esterification"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "f35854c3d705b200",
+      "sha256": "a0a9cfe1d9be7109ab3795afa6dccefa0018a4dda5f069227ea29ac536cab0f5",
+      "page": 113,
+      "experimentIds": [
+        "enzyme-activity",
+        "food-lipid",
+        "standing-waves",
+        "gas-tests",
+        "catalysis",
+        "organic-unsaturation",
+        "soap-hard-water"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "eec7a934a5358833",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 54,
+      "experimentIds": [
+        "standing-waves",
+        "mirror"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "78008b6c22827c2a",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 58,
+      "experimentIds": [
+        "density",
+        "standing-waves",
+        "mirror",
+        "refraction",
+        "total-internal-reflection",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "9ac19b5dd42277b3",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 96,
+      "experimentIds": [
+        "hookes-law",
+        "standing-waves"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "59cf8ab125adcfa4",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 107,
+      "experimentIds": [
+        "friction",
+        "standing-waves",
+        "cation-tests"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "eef5b25dfe6c3441",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 108,
+      "experimentIds": [
+        "plant-growth",
+        "specific-heat",
+        "latent-fusion",
+        "latent-vaporisation",
+        "standing-waves",
+        "mirror",
+        "logic-gates",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "4dd17bc988d52392",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 110,
+      "experimentIds": [
+        "plant-growth",
+        "specific-heat",
+        "calorimetry-mixtures",
+        "latent-fusion",
+        "latent-vaporisation",
+        "radiation-cooling",
+        "standing-waves",
+        "mirror",
+        "separation-filtration"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "8ea1f920c1c964e2",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 111,
+      "experimentIds": [
+        "specific-heat",
+        "calorimetry-mixtures",
+        "latent-fusion",
+        "latent-vaporisation",
+        "thermometry",
+        "standing-waves",
+        "water-cycle",
+        "separation-filtration",
+        "separation-evaporation",
+        "reaction-calorimetry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "7b883ced8f84eedd",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 117,
+      "experimentIds": [
+        "standing-waves",
+        "resonance-tube",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "39ed940294228533",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 151,
+      "experimentIds": [
+        "moments",
+        "standing-waves",
+        "chemical-equilibrium"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "c52e447405d30c2c",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 159,
+      "experimentIds": [
+        "density",
+        "hookes-law",
+        "newton-motion",
+        "motion-graphs",
+        "pendulum",
+        "spring-oscillations",
+        "standing-waves",
+        "metal-reactivity",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "fa50893ccf7f0a03",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 175,
+      "experimentIds": [
+        "circuits",
+        "standing-waves",
+        "wire-resistance",
+        "voltaic-cell",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "ed562b5e81b90db7",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 187,
+      "experimentIds": [
+        "standing-waves",
+        "magnets",
+        "induction",
+        "cation-tests",
+        "voltaic-cell",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "fdeefecce31c4553",
+      "sha256": "1459776f7bc1010f8df19b75d0ecc3ad7e5399ed0004aa7df9ef7ddc0f51fa16",
+      "page": 190,
+      "experimentIds": [
+        "standing-waves",
+        "magnets",
+        "transformer",
+        "ac-signals",
+        "cation-tests"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "7e81765a9fa76bd6",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 31,
+      "experimentIds": [
+        "density",
+        "standing-waves",
+        "cation-tests",
+        "solution-conductivity",
+        "rusting"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "4c140e39c3ebcf82",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 37,
+      "experimentIds": [
+        "cells",
+        "osmosis",
+        "diffusion",
+        "plant-transport",
+        "latent-fusion",
+        "standing-waves"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "d10a46614d1d6ba0",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 61,
+      "experimentIds": [
+        "standing-waves",
+        "soap-hard-water"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "52d22694dcc21409",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 66,
+      "experimentIds": [
+        "ph",
+        "standing-waves",
+        "salt-preparation"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "2894538640b199c5",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 74,
+      "experimentIds": [
+        "cells",
+        "circuits",
+        "standing-waves",
+        "wire-resistance",
+        "transformer",
+        "solution-conductivity",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "865ed1aaabbc1d36",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 82,
+      "experimentIds": [
+        "standing-waves",
+        "series-resistors",
+        "parallel-resistors",
+        "capacitor-charge",
+        "cation-tests",
+        "esterification"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "dfb59e70c6990ad4",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 86,
+      "experimentIds": [
+        "yeast-fermentation",
+        "motion-graphs",
+        "standing-waves",
+        "logic-gates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "155772e6ba96ac37",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 88,
+      "experimentIds": [
+        "yeast-fermentation",
+        "standing-waves"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "dd5e03dd980e948e",
+      "sha256": "0cf66119eab18ff75641f8c5e8223df0465b7441cfe8e70fb24ebca40799445e",
+      "page": 93,
+      "experimentIds": [
+        "photosynthesis-carbon",
+        "standing-waves",
+        "separation-filtration",
+        "lab-safety-chemistry"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "943d96b2d31fe03e",
+      "sha256": "10e9fbec7adff109f4e1a67301c1f87a4b7cd62a39d9c3d9b2116314a34728b8",
+      "page": 66,
+      "experimentIds": [
+        "mirror",
+        "refraction",
+        "logic-gates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "9a70ed85bb661f2c",
+      "sha256": "10e9fbec7adff109f4e1a67301c1f87a4b7cd62a39d9c3d9b2116314a34728b8",
+      "page": 109,
+      "experimentIds": [
+        "series-resistors",
+        "parallel-resistors",
+        "capacitor-charge",
+        "logic-gates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "2db69b00926d5ad9",
+      "sha256": "10e9fbec7adff109f4e1a67301c1f87a4b7cd62a39d9c3d9b2116314a34728b8",
+      "page": 111,
+      "experimentIds": [
+        "newton-motion",
+        "motion-graphs",
+        "magnets",
+        "logic-gates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    },
+    {
+      "id": "25f2fa0d0ac886f7",
+      "sha256": "10e9fbec7adff109f4e1a67301c1f87a4b7cd62a39d9c3d9b2116314a34728b8",
+      "page": 121,
+      "experimentIds": [
+        "flower-anatomy",
+        "soil-retention",
+        "logic-gates"
+      ],
+      "status": "machine-identified-practical-page-review-pending"
+    }
+  ],
+  "unmatchedPages": [],
+  "educatorApprovedMappings": 0
+}

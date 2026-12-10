@@ -1,0 +1,2 @@
+export type PrimaryActivityDefinition={kind:'count'|'place-value'|'array'|'fraction'|'money'|'percent'|'match'|'order'|'reading';start?:number;rows?:number;columns?:number;prompt?:string;choices?:string[];items?:{label:string;answer:string}[];tokens?:string[];solution?:string[];separator?:string;passage?:string;answer?:string};
+export const primaryLessons:{id:string;title:string;subject:string;level:string;stage:string;type:string;activity:PrimaryActivityDefinition}[];

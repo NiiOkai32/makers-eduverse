@@ -1,0 +1,16 @@
+aside.app-sidebar{padding-top:20px;scrollbar-width:thin}
+.sidebar-brand-row{display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;gap:7px}
+.app-sidebar .brand{margin-bottom:22px}
+.app-sidebar .nav-close{display:none}
+.nav-groups{flex:1;display:grid;align-content:start;gap:14px}
+.nav-group h2{margin:0 0 5px;padding:0 11px;font-size:11px;line-height:1.4;letter-spacing:.055em;color:var(--muted);font-weight:700}
+.app-sidebar .nav-item{min-height:39px;padding:8px 10px;margin:0;gap:10px;color:var(--ink);font-size:13px;line-height:1.35}
+.app-sidebar .nav-item svg{flex:0 0 auto;color:var(--muted)}
+.app-sidebar .nav-item.current{color:var(--green);background:var(--soft);box-shadow:inset 3px 0 var(--green)}
+.app-sidebar .nav-item.current svg{color:inherit}
+.nav-footer{padding:12px 10px 0;margin:14px 0 3px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);flex-shrink:0}
+.top-guide-button{display:flex;align-items:center;gap:5px;color:var(--green);border:1px solid var(--line);padding:7px 8px;border-radius:8px;white-space:nowrap;font-size:12px;background:var(--surface)}
+.top-guide-button:hover{background:var(--soft)}
+.overview-actions{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.app-sidebar :is(a,button):focus-visible,.top-guide-button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:760px){aside.app-sidebar{visibility:hidden;width:min(280px,calc(100vw - 42px));padding:14px}.app-sidebar.open{visibility:visible}.app-sidebar .nav-close{display:flex;flex-shrink:0}.app-sidebar .nav-item{min-height:43px}.top-guide-button span{display:none}.top-guide-button{padding:6px}.top-actions{gap:6px}.topbar .breadcrumb>strong{max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topbar .sign-in{white-space:nowrap}}

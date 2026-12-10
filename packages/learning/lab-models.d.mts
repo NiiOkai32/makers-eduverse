@@ -1,0 +1,9 @@
+export type LabInput={key:string;label:string;min?:number;max?:number;step?:number;unit?:string;options?:string[];value:number|string};
+export type LabReading={label:string;value:number|string;unit:string};
+export type LabSettings=Record<string,number|string>;
+export type LabModel={title:string;kind:string;inputs:LabInput[];explanation:string;limits:string;question:string;options:string[];answer:string};
+export const labModels:Record<string,LabModel>;
+export function modelInputs(id:string,settings?:LabSettings):LabSettings;
+export function evaluateModel(id:string,settings?:LabSettings):LabReading[];
+export function modelCurve(id:string,settings:LabSettings,key:string,metricIndex?:number):{x:number;y:number|null}[];
+export function graphSignal(settings:LabSettings,progress:number):number;
