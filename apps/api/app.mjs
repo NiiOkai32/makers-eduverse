@@ -60,6 +60,8 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
   if(demo){
    if(!teacherDemo.accepts(req.body?.inviteCode))return res.status(403).json({error:'Enter the invitation code shared by your demo organiser.'});
    if(req.body?.adultConsent!==true)return res.status(400).json({error:'Confirm that you are an adult educator testing with sample data.'});
+  }else if(teacherDemo){
+   return res.status(403).json({error:'The teacher demo invitation has expired.'});
   }else if(production&&process.env.ALLOW_REGISTRATION!=='true'){
    return res.status(503).json({error:'Registration is closed pending safeguarding and email verification setup.'});
   }

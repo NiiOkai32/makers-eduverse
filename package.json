@@ -13,6 +13,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
+    "demo": "npm run build && node --env-file-if-exists=.env scripts/teacher-demo.mjs",
     "build": "tsc --noEmit && vite build --config apps/web/vite.config.ts && node scripts/offline.mjs",
     "start": "node --env-file-if-exists=.env apps/api/server.mjs",
     "test": "node --test tests/*.test.mjs",

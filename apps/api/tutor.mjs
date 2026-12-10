@@ -13,7 +13,8 @@ export function createTutorService({env=process.env,fetchImpl=globalThis.fetch,t
   const common={limits:TUTOR_LIMITS};
   if(!env.OPENAI_API_KEY?.trim())return {...common,available:false,code:'not_configured',message:'The chatbox is ready, but AI answers are not connected yet.'};
   if(env.TUTOR_ENABLED!=='true')return {...common,available:false,code:'disabled',message:'AI answers are currently switched off.'};
-  // No configuration flag can bypass the unfinished public student safeguards.
+  if(teacherDemo&&!teacherDemo.active())return {...common,available:false,code:'demo_ended',message:'The teacher demo has ended.'};
+  // The production student gate remains in effect outside the invited adult demo.
   if(env.NODE_ENV==='production'&&!teacherDemo?.active())return {...common,available:false,code:'production_unavailable',message:'Live AI is available to invited adult teachers during the demo.'};
   if(teacherDemo?.active())return {...common,available:true,code:'available',message:'AI study help is enabled for the adult teacher demo. Use sample questions and leave out student information.'};
   return {...common,available:true,code:'available',message:'AI study help is enabled for development testing. The connection is checked when you send.'};

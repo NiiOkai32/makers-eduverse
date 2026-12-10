@@ -1,9 +1,11 @@
 # Makers EduVerse deployment
 
-No live deployment was made. This server uses Node APIs and PostgreSQL; it cannot be deployed faithfully as a static Sites bundle. A Node container host, database credentials and TLS domain are required. No paid infrastructure was provisioned.
+The restricted staging deployment runs the Node API on Vercel with Supabase PostgreSQL. A static hosting setup can serve the frontend, while account creation, progress and AI chat require the API.
 
 ## Local built preview
 `npm run build`, set APP_ORIGIN=http://127.0.0.1:4000, then `npm start`. Production assets are served by the API. Local dev runs with `npm run dev` at port 5173.
+
+Run `npm run demo` to open the teacher demo at http://127.0.0.1:4010. Use the invitation code shown in the terminal to create a sample educator account. This launcher binds to loopback and stores demo accounts in a separate SQLite database under `data/`. Live answers use the server-side `OPENAI_API_KEY` from the ignored root `.env` file and require available OpenAI API credits.
 
 ## Docker development alternative
 Install Docker Desktop. Set a URL-safe strong POSTGRES_PASSWORD in .env, then `docker compose up --build`. Open http://localhost:4000. This development compose uses the postgres bootstrap superuser and therefore does not validate RLS; replace with a dedicated non-superuser for production. Docker commands were not run in this environment.
@@ -36,4 +38,4 @@ This phase exposes Revision notebook and device-specific reading preferences. St
 
 ## Restricted Vercel preview
 
-Deploy the staging branch to Preview and require Vercel Authentication. The preview handler uses production safety controls, keeps self-registration and live tutoring disabled, and sets the allowed origin to the generated deployment URL. Supply `DATABASE_URL`, `DATABASE_CA_PEM` and `SAFETY_DATA_KEY` in Preview environment settings. Use synthetic accounts for evaluation until the learner onboarding and review gates are complete.
+Deploy the staging branch to Preview and require Vercel Authentication. The preview handler uses production safety controls and sets the allowed origin to the generated deployment URL. Supply `DATABASE_URL`, `PGPASSWORD`, `DATABASE_CA_PEM` and `SAFETY_DATA_KEY` in Preview settings. Teacher-demo registration requires a time-limited invitation configured with `TEACHER_DEMO_INVITE_HASH` and `TEACHER_DEMO_UNTIL`. The invited adults' tutor additionally requires `TUTOR_ENABLED=true` and a Preview-only `OPENAI_API_KEY`. Use sample accounts and questions for the demo.
