@@ -1,4 +1,28 @@
 const CACHE='makers-eduverse-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/icon.svg','/manifest.webmanifest'])));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('makers-eduverse-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;const publicStudio=u.pathname==='/api/studio/catalogue'&&!u.search;const publicLesson=u.pathname==='/api/subjects'||u.pathname==='/api/lessons'||u.pathname.startsWith('/api/lessons/');if(u.pathname.startsWith('/api/')&&!publicLesson&&!publicStudio)return; e.respondWith(fetch(e.request).then(r=>{if(r.ok&&(u.pathname.startsWith('/assets/')||u.pathname==='/'||publicLesson||publicStudio)) {const clone=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(e.request,clone)));}return r}).catch(async()=>{const cache=await caches.open(CACHE);return await cache.match(e.request)||(e.request.mode==='navigate'?await cache.match('/'):null)||new Response('Unavailable offline',{status:503})}));});
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==location.origin)return;
+ const publicStudio=url.pathname==='/api/studio/catalogue'&&!url.search;
+ const publicLesson=url.pathname==='/api/subjects'||url.pathname==='/api/lessons'||url.pathname.startsWith('/api/lessons/');
+ const api=url.pathname.startsWith('/api/');
+ if(api&&!publicLesson&&!publicStudio)return;
+ const cacheable=url.pathname.startsWith('/assets/')||url.pathname==='/'||publicLesson||publicStudio;
+ event.respondWith((async()=>{
+  let response;
+  try{response=await fetch(request);}
+  catch{
+   const cache=await caches.open(CACHE);
+   const saved=await cache.match(request)||(request.mode==='navigate'?await cache.match('/'):null);
+   if(saved)return saved;
+   if(api)return Response.json({error:'This material is unavailable offline. Visit it while online to keep a copy.'},{status:503});
+   return new Response('Unavailable offline',{status:503});
+  }
+  if(response.ok&&cacheable){
+   try{const cache=await caches.open(CACHE);await cache.put(request,response.clone());}
+   catch{/* A storage failure should not prevent reading the online response. */}
+  }
+  return response;
+ })());
+});
