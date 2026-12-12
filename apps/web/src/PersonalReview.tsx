@@ -49,7 +49,7 @@ export default function PersonalReview({request,open,lessons,online}:{request:Re
     </fieldset>
     {!feedback&&<button className="primary" disabled={!answer||busy||!online}>Check review answer</button>}
    </form>
-   {feedback&&<div className="review-feedback" role="status"><strong>{feedback.correct?'You remembered it.':'Try this approach.'}</strong><p>{feedback.explanation||('Correct answer: '+feedback.correctAnswer)}</p><p>Next review {date(feedback.dueAt)}.</p></div>}
+   {feedback&&<div className="review-feedback" role="status"><strong>{feedback.correct?'You remembered it.':'Try this approach.'}</strong>{!feedback.correct&&<p><strong>Correct answer </strong>{feedback.correctAnswer}</p>}<p>{feedback.explanation}</p><p>Next review {date(feedback.dueAt)}.</p></div>}
    <button className="text-link" onClick={()=>{setActive(null);setFeedback(null);setAnswer('')}} disabled={busy}>{feedback?'Back to notebook':'Close question'}</button>
   </section>}
   <div role="group" aria-label="Filter revision notebook" className="review-filters">

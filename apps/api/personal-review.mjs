@@ -2,6 +2,7 @@
 import {mark} from '../../packages/learning/engine.mjs';
 import {lessonById} from '../../packages/curriculum/pathways.mjs';
 import {SafetyError} from './safety/service.mjs';
+import {maxAnswerLength} from '../../packages/learning/study-guide.mjs';
 
 const intervals=[1,3,7,14,30];
 const day=86400000;
@@ -86,7 +87,7 @@ export function createPersonalReview(db,clock=Date.now){
 export function mountPersonalReview(app,review,{auth,safe}){
  const answerSchema=z.object({
   lessonId:z.string().min(1).max(120),questionId:z.string().min(1).max(120),
-  answer:z.string().min(1).max(200),revision:z.number().int().nonnegative()
+  answer:z.string().min(1).max(maxAnswerLength),revision:z.number().int().nonnegative()
  }).strict();
  app.get('/api/personal-review',auth,safe(async(req,res)=>res.json(await review.list(req.user.id))));
  app.post('/api/personal-review',auth,safe(async(req,res)=>res.json(await review.answer(req.user.id,answerSchema.parse(req.body)))));

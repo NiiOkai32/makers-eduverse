@@ -1,0 +1,21 @@
+.deep-practice{display:grid;gap:1rem}
+.deep-method{display:grid;grid-template-columns:auto 1fr;gap:1rem}
+.deep-method>svg{color:var(--green)}
+.deep-method h2,.deep-exercise-menu h2,.deep-exercise h3,.deep-investigation h2{margin-top:0}
+.deep-method h3{margin-bottom:.3rem}
+.deep-exercise-menu{display:grid;grid-template-columns:1fr minmax(10rem,16rem);align-items:end;gap:1rem;margin-bottom:.8rem}
+.deep-exercise-menu label,.deep-draft{display:flex;flex-direction:column;gap:.4rem;color:var(--ink);font-weight:600}
+.deep-exercise-menu select,.deep-draft textarea{width:100%;max-width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:.65rem;border-radius:.45rem}
+.deep-completion,.deep-hint summary{display:flex;align-items:center;gap:.45rem}
+.deep-completion{margin:0}
+.deep-exercise fieldset{min-width:0;border:0;padding:0}
+.deep-exercise legend{padding:0;margin-bottom:1rem;font-weight:600}
+.deep-exercise .option{align-items:flex-start}
+.deep-hint{margin:1rem 0}
+.deep-hint summary,.deep-investigation summary{cursor:pointer}
+.deep-feedback{margin-top:1rem;padding:1rem;border-radius:.65rem;border:1px solid var(--line);background:var(--bg);border-inline-start:4px solid var(--green)}
+.deep-feedback.review-needed{border-inline-start-color:#af7131}
+.deep-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.deep-investigation details{margin-top:1rem}
+.deep-practice :is(button,summary,textarea,select):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media(max-width:600px){.deep-exercise-menu{grid-template-columns:1fr}.deep-method{gap:.7rem}}

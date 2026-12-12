@@ -21,6 +21,7 @@ import {mountSafetyRoutes} from './safety/routes.mjs';
 import {screenPrivacy} from './safety/privacy.mjs';
 import {localSafety,approvedFallback} from './safety/policy.mjs';
 import {resolveTutorContext} from './tutor-context.mjs';
+import {checkGuidedAnswer,lessonStudyGuide,maxAnswerLength} from '../../packages/learning/study-guide.mjs';
 import {teacherDemoMethod} from './teacher-demo.mjs';
 const scrypt=promisify(scryptCb);const hashToken=t=>createHash('sha256').update(t).digest('hex');
 const profile=u=>({id:u.id,name:u.name,email:u.email,role:u.role,level:u.level});
@@ -94,7 +95,19 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  app.delete('/api/account',auth,safe(async(req,res)=>{const pass=z.string().min(12).max(128).parse(req.body.password);const [salt,key]=req.user.password_hash.split(':');if(!timingSafeEqual(Buffer.from(key,'hex'),await scrypt(pass,salt,64)))return res.status(401).json({error:'Password is incorrect.'});safety.cancelFor(req.user.id);await db.run('DELETE FROM users WHERE id=?',req.user.id);await db.run('DELETE FROM audit_logs WHERE user_id=?',req.user.id);res.clearCookie('me_session');res.json({ok:true})}));
  app.get('/api/subjects',(req,res)=>res.json(subjects));
  app.get('/api/lessons',(req,res)=>res.json(lessons.map(l=>publicLesson(l,{summary:req.query.summary==='true'}))));
- app.get('/api/lessons/:id',(req,res)=>{const l=lessons.find(x=>x.id===req.params.id);l?res.json({...publicLesson(l),curriculumSource:sourceReference(l,sourceDocuments)}):res.status(404).json({error:'Lesson not found.'})});
+ app.get('/api/lessons/:id',(req,res)=>{
+  const lesson=lessons.find(item=>item.id===req.params.id);
+  if(!lesson)return res.status(404).json({error:'Lesson not found.'});
+  return res.json({...publicLesson(lesson),studyGuide:lessonStudyGuide(lesson),curriculumSource:sourceReference(lesson,sourceDocuments)});
+ });
+ app.post('/api/lessons/:id/guided-practice',safe(async(req,res)=>{
+  const lesson=lessons.find(item=>item.id===req.params.id);
+  if(!lesson)return res.status(404).json({error:'Lesson not found.'});
+  const {exerciseId,choice}=z.object({exerciseId:z.string().min(1).max(80),choice:z.number().int().min(0).max(8)}).strict().parse(req.body);
+  const feedback=checkGuidedAnswer(lesson,exerciseId,choice);
+  if(!feedback)return res.status(400).json({error:'Choose an available option for this exercise.'});
+  return res.json(feedback);
+ }));
  app.get('/api/curriculum',(req,res)=>res.json(JSON.parse(readFileSync(new URL('../../curriculum/manifests/sources.json',import.meta.url)))));
  app.get('/api/curriculum/catalogue',safe(async(req,res)=>{
   const [catalogue,coverage]=await Promise.all([curriculumCatalogue(db),progression.coverage()]);
@@ -112,7 +125,7 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
   const id=z.string().regex(/^[a-f0-9]{64}$/).parse(req.params.id);const result=await reviewCandidate(db,id,req.user.id,req.body);if(result.error)return res.status(result.status).json({error:result.error});res.json(result);
  }));
  app.post('/api/attempts',auth,safe(async(req,res)=>{
-  const input=z.object({lessonId:z.string(),answers:z.record(z.string(),z.string().max(200)),submissionId:z.uuid()}).parse(req.body);
+  const input=z.object({lessonId:z.string(),answers:z.record(z.string(),z.string().max(maxAnswerLength)),submissionId:z.uuid()}).parse(req.body);
   const lesson=lessons.find(l=>l.id===input.lessonId);
   if(!lesson)return res.status(404).json({error:'Lesson not found.'});
   if(lesson.questions.some(q=>!input.answers[q.id]))return res.status(400).json({error:'Answer every question before submitting.'});

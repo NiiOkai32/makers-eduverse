@@ -5,12 +5,14 @@ import {subjectLessons} from '../packages/learning/subject-lessons.mjs';
 import {englishWorkshopLessons} from '../packages/learning/english-workshop.mjs';
 import {subjectFoundationLessons} from '../packages/learning/subject-foundations.mjs';
 import {subjectYearLessons} from '../packages/learning/subject-year-lessons.mjs';
+import {lessonStudyGuide} from '../packages/learning/study-guide.mjs';
 import {activities} from '../packages/learning/subject-activities.mjs';
 import {experiments} from '../packages/learning/labs.mjs';
 
 const manifest=JSON.parse(readFileSync(new URL('../curriculum/manifests/acquisition-summary.json',import.meta.url),'utf8'));
 const addedIds=new Set([...subjectLessons,...englishWorkshopLessons,...subjectFoundationLessons,...subjectYearLessons].map(lesson=>lesson.id));
 const byId=new Map(lessons.map(lesson=>[lesson.id,lesson]));
+const guides=new Map(lessons.map(lesson=>[lesson.id,lessonStudyGuide(lesson)]));
 const assigned=new Set();
 const catalogue=subjectCatalogue(lessons,manifest.documents);
 const rows=catalogue.flatMap(subject=>subject.offerings.map(offering=>{
@@ -27,6 +29,7 @@ const rows=catalogue.flatMap(subject=>subject.offerings.map(offering=>{
   programmeDiscovery:subject.programmes.join(' / '),
   previousStatus:relevant.length>newCount?'Existing original lessons':'Source-only or material missing',
   existingLessons:relevant.length-newCount, addedLessons:newCount,
+  guidedExercises:relevant.reduce((count,lesson)=>count+guides.get(lesson.id).exercises.length,0),
   lessonTitles:relevant.map(lesson=>lesson.level+' · '+lesson.title).join(' / '),
   laboratory:interactive.map(activity=>activity.title).concat(labCount?[labCount+' existing science investigations relevant at this stage, counted separately by subject']:[]).join(' / '),
   currentStatus:relevant.length?'Partial original learning coverage':'Source-only discovery',
@@ -71,6 +74,9 @@ console.log(JSON.stringify({
  archivedSources:manifest.documents.length,unmatchedDocuments:manifest.documents.filter(doc=>!assigned.has(doc.source_url)).map(doc=>doc.subject),
  lessons:lessons.length,addedLessons:addedIds.size,newActivities:activities.length,
  englishWorkshopLessons:englishWorkshopLessons.length,foundationLessons:subjectFoundationLessons.length,yearExtensionLessons:subjectYearLessons.length,
+ guidedExercises:[...guides.values()].reduce((count,guide)=>count+guide.exercises.length,0),
+ newTransferCases:[...guides.values()].filter(guide=>guide.exercises.some(exercise=>exercise.id==='new-case')).length,
+ additionalConceptNotes:[...guides.values()].filter(guide=>guide.extension).length,
  subjectYearsWithoutLessons:rows.reduce((total,row)=>total+(row.yearsWithoutLessons?row.yearsWithoutLessons.split(' / ').length:0),0),
  byGrade:Object.fromEntries([...new Set(lessons.map(l=>l.level))].sort().map(level=>[level,lessons.filter(l=>l.level===level).length]))
 },null,2));

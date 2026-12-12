@@ -14,6 +14,10 @@ export function lessonFrames(lesson:Lesson):Frame[]{
   ...(lesson.sections?.length?lesson.sections:[{heading:'Lesson notes',text:lesson.explanation}])
    .map(({heading,text})=>({phase:'Explore' as const,title:heading,lines:[text]}))
  ];
+ if(lesson.studyGuide){
+  frames.push({phase:'Explore',title:'How to reason through this topic',lines:[lesson.studyGuide.method,lesson.studyGuide.check]});
+  if(lesson.studyGuide.extension)frames.push({phase:'Explore',title:lesson.studyGuide.extension.title,lines:[lesson.studyGuide.extension.text]});
+ }
  if(lesson.workedExamples?.length){
   for(const sample of lesson.workedExamples){
    frames.push({phase:'Example',title:sample.title,lines:[sample.problem]});
