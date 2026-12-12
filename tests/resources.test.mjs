@@ -8,24 +8,29 @@ import {subjectCatalogue} from '../packages/curriculum/subjects.mjs';
 import {englishWorkshopUnits} from '../packages/learning/english-workshop.mjs';
 
 test('the expanded library covers every year with complete notes, multi-step samples and independent tasks',()=>{
- assert.equal(lessons.length,152);assert.equal(new Set(lessons.map(l=>l.id)).size,152);
+ assert.equal(lessons.length,278);assert.equal(new Set(lessons.map(l=>l.id)).size,278);
  for(const level of levels)assert.ok(lessons.filter(l=>l.level===level).length>=4,level);
  for(const l of lessons){
   assert.ok(l.sections.length>=2,l.id+' notes');
   const foundation=l.id.endsWith('-foundation');
-  assert.equal(l.workedExamples.length,l.unit||foundation?1:2,l.id+' samples');
-  for(const s of l.sections){assert.ok(s.heading&&s.text.length>60,l.id+' substantive note');}
-  for(const w of l.workedExamples){assert.ok(w.problem&&w.answer);assert.ok(w.steps.length>=(foundation?2:3));assert.ok(w.steps.every(s=>s.trim().length>0),l.id+' reasoning');}
+  const yearStudy=l.id.endsWith('-year-study');
+  assert.equal(l.workedExamples.length,l.unit||foundation||yearStudy?1:2,l.id+' samples');
+  for(const s of l.sections){assert.ok(s.heading&&s.text.length>(yearStudy?35:60),l.id+' substantive note');}
+  for(const w of l.workedExamples){assert.ok(w.problem&&w.answer);assert.ok(w.steps.length>=(foundation||yearStudy?2:3));assert.ok(w.steps.every(s=>s.trim().length>0),l.id+' reasoning');}
   assert.ok(l.paperTask&&l.paperHint&&l.paperAnswer,l.id+' independent task');
   assert.equal(l.reviewStatus,'awaiting-educator-review');
-  assert.equal(l.questions.length,foundation?1:3);
+  assert.equal(l.questions.length,foundation?1:yearStudy?2:3);
   assert.equal(new Set(l.questions.map(q=>q.id)).size,l.questions.length);
   for(const q of l.questions){assert.equal(new Set(q.options).size,q.options.length);assert.ok(q.options.includes(q.answer));assert.ok(q.explanation);}
  }
 });
-test('all subjects have a lesson and all twelve years have the four English workshop skills',()=>{
+test('all applicable subject years have a lesson and English retains all four skills',()=>{
  const catalogue=subjectCatalogue(lessons,[]);
- assert.ok(catalogue.every(subject=>subject.lessonIds.length>0));
+ const lessonYears=new Map(lessons.map(lesson=>[lesson.id,lesson.level]));
+ for(const subject of catalogue){
+  const yearCoverage=new Set(subject.lessonIds.map(id=>lessonYears.get(id)));
+  for(const year of subject.levels)assert.ok(yearCoverage.has(year),subject.name+' '+year);
+ }
  for(const year of levels){
   const english=lessons.filter(l=>l.level===year&&l.subject==='English Language'&&l.unit);
   assert.deepEqual(english.map(l=>l.unit),englishWorkshopUnits);
@@ -47,7 +52,7 @@ test('selected new maths and science keys agree with independently calculated qu
 });
 test('document references match the subject and primary band without asserting indicator approval',()=>{
  const docs=JSON.parse(readFileSync(new URL('../curriculum/manifests/acquisition-summary.json',import.meta.url),'utf8')).documents;
- for(const lesson of lessons){const source=sourceReference(lesson,docs);if(lesson.id.endsWith('-foundation')&&!source)continue;assert.ok(source,lesson.id+' source');assert.equal(source.status,'document-reference-indicator-mapping-pending');assert.equal('indicator' in source,false);}
+ for(const lesson of lessons){const source=sourceReference(lesson,docs);if(/-(foundation|year-study)$/.test(lesson.id)&&!source)continue;assert.ok(source,lesson.id+' source');assert.equal(source.status,'document-reference-indicator-mapping-pending');assert.equal('indicator' in source,false);}
  const young=sourceReference(lessons.find(l=>l.id==='basic-1-counting'),docs),older=sourceReference(lessons.find(l=>l.id==='basic-6-ratios'),docs);assert.notEqual(young.sha256,older.sha256);
  const l={level:'Basic 1',subject:'Mathematics'};assert.equal(sourceReference(l,[{stage:'Primary',subject:'Mathematics B1 B3',source_url:'https://attacker.test/file.pdf',sha256:'abc'}]),null);
  assert.equal(sourceReference(l,[]),null);

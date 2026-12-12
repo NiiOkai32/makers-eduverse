@@ -4,11 +4,12 @@ import {lessons} from '../packages/learning/content.mjs';
 import {subjectLessons} from '../packages/learning/subject-lessons.mjs';
 import {englishWorkshopLessons} from '../packages/learning/english-workshop.mjs';
 import {subjectFoundationLessons} from '../packages/learning/subject-foundations.mjs';
+import {subjectYearLessons} from '../packages/learning/subject-year-lessons.mjs';
 import {activities} from '../packages/learning/subject-activities.mjs';
 import {experiments} from '../packages/learning/labs.mjs';
 
 const manifest=JSON.parse(readFileSync(new URL('../curriculum/manifests/acquisition-summary.json',import.meta.url),'utf8'));
-const addedIds=new Set([...subjectLessons,...englishWorkshopLessons,...subjectFoundationLessons].map(lesson=>lesson.id));
+const addedIds=new Set([...subjectLessons,...englishWorkshopLessons,...subjectFoundationLessons,...subjectYearLessons].map(lesson=>lesson.id));
 const byId=new Map(lessons.map(lesson=>[lesson.id,lesson]));
 const assigned=new Set();
 const catalogue=subjectCatalogue(lessons,manifest.documents);
@@ -69,7 +70,7 @@ console.log(JSON.stringify({
  subjectsWithLessons:catalogue.filter(subject=>subject.lessonIds.length).length,
  archivedSources:manifest.documents.length,unmatchedDocuments:manifest.documents.filter(doc=>!assigned.has(doc.source_url)).map(doc=>doc.subject),
  lessons:lessons.length,addedLessons:addedIds.size,newActivities:activities.length,
- englishWorkshopLessons:englishWorkshopLessons.length,foundationLessons:subjectFoundationLessons.length,
+ englishWorkshopLessons:englishWorkshopLessons.length,foundationLessons:subjectFoundationLessons.length,yearExtensionLessons:subjectYearLessons.length,
  subjectYearsWithoutLessons:rows.reduce((total,row)=>total+(row.yearsWithoutLessons?row.yearsWithoutLessons.split(' / ').length:0),0),
  byGrade:Object.fromEntries([...new Set(lessons.map(l=>l.level))].sort().map(level=>[level,lessons.filter(l=>l.level===level).length]))
 },null,2));

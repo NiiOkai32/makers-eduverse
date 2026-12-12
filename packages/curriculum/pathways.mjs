@@ -1,5 +1,7 @@
 import {lessons} from '../learning/content.mjs';
 import {levels} from '../learning/levels.mjs';
+import {subjectFor} from './subjects.mjs';
+import {subjectYearLessons} from '../learning/subject-year-lessons.mjs';
 
 export const lessonById=new Map(lessons.map(lesson=>[lesson.id,lesson]));
 export const defaults=Object.freeze([50,70,80,90]);
@@ -58,6 +60,18 @@ const englishByYearAndSkill=new Map(lessons.filter(lesson=>lesson.unit).map(less
 for(const lesson of lessons.filter(lesson=>lesson.unit)){
  const previousYear=levels[levels.indexOf(lesson.level)-1];
  const previous=englishByYearAndSkill.get(previousYear+'|'+lesson.unit);
+ if(previous)foundations[lesson.id]=[[previous]];
+}
+const firstLessonBySubjectYear=new Map();
+for(const lesson of lessons){
+ const subject=subjectFor(lesson.subject,lesson.level);
+ const key=subject?.id+'|'+lesson.level;
+ if(subject&&!firstLessonBySubjectYear.has(key))firstLessonBySubjectYear.set(key,lesson.id);
+}
+for(const lesson of subjectYearLessons){
+ const subject=subjectFor(lesson.subject,lesson.level);
+ const previousYear=subject?.levels[subject.levels.indexOf(lesson.level)-1];
+ const previous=firstLessonBySubjectYear.get(subject?.id+'|'+previousYear);
  if(previous)foundations[lesson.id]=[[previous]];
 }
 export const recommendedGraph=Object.fromEntries(lessons.map(l=>[l.id,(foundations[l.id]||[]).map(anyOf=>({anyOf,kind:required.has(l.id)?'mandatory':'recommended'}))]));
