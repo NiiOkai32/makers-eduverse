@@ -2,11 +2,13 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {subjectCatalogue,subjectFor} from '../packages/curriculum/subjects.mjs';
 import {lessons} from '../packages/learning/content.mjs';
 import {subjectLessons} from '../packages/learning/subject-lessons.mjs';
+import {englishWorkshopLessons} from '../packages/learning/english-workshop.mjs';
+import {subjectFoundationLessons} from '../packages/learning/subject-foundations.mjs';
 import {activities} from '../packages/learning/subject-activities.mjs';
 import {experiments} from '../packages/learning/labs.mjs';
 
 const manifest=JSON.parse(readFileSync(new URL('../curriculum/manifests/acquisition-summary.json',import.meta.url),'utf8'));
-const addedIds=new Set(subjectLessons.map(lesson=>lesson.id));
+const addedIds=new Set([...subjectLessons,...englishWorkshopLessons,...subjectFoundationLessons].map(lesson=>lesson.id));
 const byId=new Map(lessons.map(lesson=>[lesson.id,lesson]));
 const assigned=new Set();
 const catalogue=subjectCatalogue(lessons,manifest.documents);
@@ -20,6 +22,7 @@ const rows=catalogue.flatMap(subject=>subject.offerings.map(offering=>{
  return {
   id:subject.id, subject:subject.name, aliases:subject.aliases.join(' / '), stage:offering.stage,
   grades:offering.levels.join(' / '), curriculum:offering.version, subjectType:subject.classification,
+  yearsWithoutLessons:offering.levels.filter(year=>!relevant.some(lesson=>lesson.level===year)).join(' / '),
   programmeDiscovery:subject.programmes.join(' / '),
   previousStatus:relevant.length>newCount?'Existing original lessons':'Source-only or material missing',
   existingLessons:relevant.length-newCount, addedLessons:newCount,
@@ -65,6 +68,8 @@ console.log(JSON.stringify({
  rows:rows.length,subjects:catalogue.length,offeringRows:catalogue.reduce((sum,subject)=>sum+subject.offerings.length,0),
  subjectsWithLessons:catalogue.filter(subject=>subject.lessonIds.length).length,
  archivedSources:manifest.documents.length,unmatchedDocuments:manifest.documents.filter(doc=>!assigned.has(doc.source_url)).map(doc=>doc.subject),
- lessons:lessons.length,addedLessons:subjectLessons.length,newActivities:activities.length,
+ lessons:lessons.length,addedLessons:addedIds.size,newActivities:activities.length,
+ englishWorkshopLessons:englishWorkshopLessons.length,foundationLessons:subjectFoundationLessons.length,
+ subjectYearsWithoutLessons:rows.reduce((total,row)=>total+(row.yearsWithoutLessons?row.yearsWithoutLessons.split(' / ').length:0),0),
  byGrade:Object.fromEntries([...new Set(lessons.map(l=>l.level))].sort().map(level=>[level,lessons.filter(l=>l.level===level).length]))
 },null,2));

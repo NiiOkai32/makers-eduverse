@@ -32,7 +32,7 @@ try{
  await expect(page.getByRole('button',{name:'Open Follow the money with double entry',exact:true})).toBeVisible();
  await search.fill('Robotics');
  await expect(page.getByRole('heading',{name:'Robotics',exact:true})).toBeVisible();
- await expect(page.getByText('Learning material pending for this selection',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Open Trace a simulated sensor rule',exact:true})).toBeVisible();
  await navigate('Virtual labs');
  await page.getByText('Explore Business, Humanities, Languages and Mathematics labs',{exact:true}).click();
  for(const activity of activities){

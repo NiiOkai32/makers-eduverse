@@ -53,6 +53,13 @@ const foundations={
 // Existing public enrichment remains browsable. These guided assessments require evidence.
 const required=new Set(['basic-5-money','jhs-2-ratio-percentage','shs-2-right-triangle-trigonometry','shs-2-inheritance-probability','shs-3-energy-efficiency','shs-3-acid-base-models']);
 export const practicalLessons=new Set(['circuits','shs-3-ecology-evidence','shs-2-electrical-power']);
+const englishSkillKey=lesson=>lesson.level+'|'+lesson.unit;
+const englishByYearAndSkill=new Map(lessons.filter(lesson=>lesson.unit).map(lesson=>[englishSkillKey(lesson),lesson.id]));
+for(const lesson of lessons.filter(lesson=>lesson.unit)){
+ const previousYear=levels[levels.indexOf(lesson.level)-1];
+ const previous=englishByYearAndSkill.get(previousYear+'|'+lesson.unit);
+ if(previous)foundations[lesson.id]=[[previous]];
+}
 export const recommendedGraph=Object.fromEntries(lessons.map(l=>[l.id,(foundations[l.id]||[]).map(anyOf=>({anyOf,kind:required.has(l.id)?'mandatory':'recommended'}))]));
 export function orderedLessons(graph=recommendedGraph){
  const visited=new Set(),visiting=new Set(),ordered=[];

@@ -32,7 +32,7 @@ export function SubjectPreferences({subjects,level,value,onChange}:{subjects:Sub
  </details>;
 }
 
-export default function SubjectDiscovery({subjects,stage,year,query,selected,onSelect,preferences,lessonLevels}:{subjects:Subject[];stage:string;year:string;query:string;selected:string;onSelect:(id:string)=>void;preferences:Preferences;lessonLevels:Record<string,string>}){
+export default function SubjectDiscovery({subjects,stage,year,query,selected,onSelect,onShowYear,preferences,lessonLevels}:{subjects:Subject[];stage:string;year:string;query:string;selected:string;onSelect:(id:string)=>void;onShowYear:(id:string,year:string)=>void;preferences:Preferences;lessonLevels:Record<string,string>}){
  const [programme,setProgramme]=useState(preferences.programme),[category,setCategory]=useState(''),[classification,setClassification]=useState(''),[picked,setPicked]=useState(false);
  const title=useId();
  const byLevel=subjects.filter(subject=>subject.offerings.some(o=>(stage==='all'||o.stage===stage)&&(year==='all'||o.levels.includes(year))));
@@ -56,7 +56,9 @@ export default function SubjectDiscovery({subjects,stage,year,query,selected,onS
    {selected&&<button className="secondary subject-action" onClick={()=>onSelect('')}>Clear subject filter</button>}
    <p>{shown.length} {shown.length===1?'subject':'subjects'} in this view</p>
    <div className="subject-grid">{shown.map(subject=>{
-    const ids=subject.lessonIds.filter(id=>lessonLevels[id]&&(year==='all'||lessonLevels[id]===year)&&(stage==='all'||subject.offerings.some(o=>o.stage===stage&&o.levels.includes(lessonLevels[id]))));
+    const available=subject.lessonIds.filter(id=>lessonLevels[id]&&(stage==='all'||subject.offerings.some(o=>o.stage===stage&&o.levels.includes(lessonLevels[id]))));
+    const ids=available.filter(id=>year==='all'||lessonLevels[id]===year);
+    const alternateYear=!ids.length&&available.length?lessonLevels[available[0]]:null;
     return <article className="panel subject-card" key={subject.id}>
      <span className="tag">{subject.category}</span><h3>{subject.name}</h3>
      <p>{subject.offerings.filter(o=>stage==='all'||o.stage===stage).map(o=>o.stage==='Primary'?'Basic School':o.stage).join(' · ')}</p>
@@ -64,6 +66,7 @@ export default function SubjectDiscovery({subjects,stage,year,query,selected,onS
      <p>{ids.length?ids.length+' original '+(ids.length===1?'lesson':'lessons')+' available':'Learning material pending for this selection'}</p>
      <details><summary>Curriculum sources</summary><ul>{subject.offerings.filter(o=>stage==='all'||o.stage===stage).map(o=><li key={o.stage}><a href={o.documents[0]?.url||o.url} target="_blank" rel="noreferrer">{o.version}</a> · {o.stage}</li>)}</ul><p>Indicator mapping and cohort checks pending.</p></details>
      {ids.length>0&&<button className="secondary" type="button" aria-pressed={selected===subject.id} onClick={()=>onSelect(selected===subject.id?'':subject.id)}>Filter lessons for {subject.name}</button>}
+     {alternateYear&&<button className="secondary" type="button" onClick={()=>onShowYear(subject.id,alternateYear)}>See {subject.name} lessons for {alternateYear}</button>}
     </article>;
    })}</div>
   </details>

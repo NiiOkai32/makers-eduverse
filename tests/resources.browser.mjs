@@ -14,10 +14,28 @@ const context=await browser.newContext({viewport:{width:1440,height:1050}}),page
 page.on('pageerror',e=>errors.push(e.message));mkdirSync('test-results',{recursive:true});
 try{
  await page.goto(base);await page.getByRole('button',{name:'My subjects',exact:true}).click();
- await expect(page.locator('.lesson-card')).toHaveCount(71);
- await expect(page.getByLabel('Available learning resources')).toContainText('142 worked samples');
+ await expect(page.locator('.lesson-card')).toHaveCount(152);
+ await expect(page.getByLabel('Available learning resources')).toContainText('223 worked samples');
+ const skill=page.getByLabel('English skills',{exact:true});
+ for(const option of ['Letter writing','Comprehension','Literature','Story writing']){
+  await skill.selectOption(option);
+  await expect(page.locator('.lesson-card')).toHaveCount(12);
+ }
+ await skill.selectOption('Letter writing');
+ await page.getByRole('button',{name:'Open Write an informal letter about a school experience',exact:true}).click();
+ const letter=page.locator('.lesson-text').filter({hasText:'15 Market Lane'});
+ await expect(letter).toHaveCSS('white-space','pre-wrap');
+ await expect(letter).toContainText('Dear Mariama');
+ await page.getByRole('button',{name:'Back to learning space'}).click();
+ await skill.selectOption('Comprehension');
+ await page.getByRole('button',{name:'Open Distinguish literal and inferred answers',exact:true}).click();
+ await page.getByRole('button',{name:'Practice',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Text for these questions'})).toBeVisible();
+ await expect(page.getByText(/The library extended its opening time/)).toBeVisible();
+ await page.getByRole('button',{name:'Back to learning space'}).click();
+ await skill.selectOption('All lesson topics');
  await page.getByLabel('School stage',{exact:true}).selectOption('SHS');await page.getByLabel('Year group',{exact:true}).selectOption('SHS 2');
- await expect(page.locator('.lesson-card')).toHaveCount(6);
+ await expect(page.locator('.lesson-card')).toHaveCount(10);
  await page.getByRole('button',{name:'Connect electrical energy and power',exact:true}).click();
  await expect(page.locator('.concept-section')).toHaveCount(2);
  await expect(page.getByRole('link',{name:'Open official source PDF'})).toHaveAttribute('href',/curriculumresources.edu.gh/);

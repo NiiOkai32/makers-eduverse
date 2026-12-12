@@ -10,3 +10,4 @@
  .print-learning-notes,.print-paper-answer{display:block!important}.print-learning-notes{margin:24px 0}.print-learning-notes h2{font-size:17px}.print-learning-notes p{font-size:12px;line-height:1.7}
  .worked-resource .panel{box-shadow:none!important;border:1px solid #b8c4bc;padding:18px;margin:22px 0;break-inside:avoid}.worked-sample h2{font-size:19px}.worked-resource p{font-size:12px;line-height:1.7}.worked-problem,.sample-answer{padding:12px;border-radius:0}.solution-steps{margin:16px 0}.solution-steps>li[hidden],.sample-answer[hidden]{display:block!important}.solution-steps>li{margin:12px 0}.solution-steps p{margin:5px 0}.sample-answer{margin-top:15px}.lesson-source{padding:12px;break-inside:avoid}.lesson-source p,.lesson-source a{font-size:10px}.lesson-source a::after{content:' (' attr(href) ')';overflow-wrap:anywhere}.print-paper-answer{border-top:1px solid #b8c4bc;padding-top:15px}
 }
+.lesson-text{white-space:pre-wrap;overflow-wrap:anywhere}

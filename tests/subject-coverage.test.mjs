@@ -28,7 +28,7 @@ test('catalogue assigns stable subject IDs and keeps old aliases and distinct cu
  assert.ok(documentMatchesSubject('French','JHS 1',{stage:'JHS',subject:'French Language JHS1 JHS3'}));
  assert.equal(documentMatchesSubject('General Science','SHS 1',{stage:'SHS',subject:'Integrated Science'}),false);
  assert.ok(list.find(s=>s.id==='robotics').offerings[0].documents.length);
- assert.equal(list.find(s=>s.id==='robotics').lessonIds.length,0);
+ assert.deepEqual(list.find(s=>s.id==='robotics').lessonIds,['robotics-foundation']);
  for(const activity of activities){
   const lesson=subjectLessons.find(l=>l.id===activity.lessonId);
   assert.equal(lesson.subjectActivity,activity.id);
