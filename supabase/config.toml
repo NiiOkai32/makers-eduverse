@@ -1,0 +1,4 @@
+project_id = "makers-eduverse"
+
+[functions.read-catalogue]
+verify_jwt = true

@@ -29,12 +29,14 @@ import {checkGuidedAnswer,maxAnswerLength} from '../../packages/learning/study-g
 import {teacherDemoMethod} from './teacher-demo.mjs';
 import {mountEducators,startEducatorApplication} from './educators.mjs';
 import {exportWriting,mountTeaching} from './teaching-workspace.mjs';
+import {createPilotInvitations,pilotAccountTypes,pilotInvitationInput} from './pilot-invitations.mjs';
 const scrypt=promisify(scryptCb);const hashToken=t=>createHash('sha256').update(t).digest('hex');
 const profile=u=>({id:u.id,name:u.name,email:u.email,role:u.role,level:u.level});
 const credentials=z.object({email:z.email().max(254).transform(s=>s.toLowerCase()),password:z.string().min(12).max(128)});
 const registration=credentials.extend({name:z.string().trim().min(2).max(80),level:z.enum(levels),adultConsent:z.literal(true),accountType:z.enum(['student','teacher','guardian']).default('student')});
 const safe=f=>async(req,res,next)=>{try{await f(req,res,next)}catch(e){next(e)}};
-export function createApp(db,{tutor=createTutorService(),safety=createSafetyService(db),legacySchoolFixtures=false,teacherDemo=null,operationsEnabled=process.env.CONTENT_OPERATIONS_ENABLED==='true'||(!process.env.DATABASE_URL&&process.env.NODE_ENV!=='production'),teachingEnabled=process.env.TEACHING_WORKSPACE_ENABLED==='true'||(process.env.NODE_ENV!=='production'&&!process.env.DATABASE_URL)}={}){
+export function createApp(db,{tutor=createTutorService(),safety=createSafetyService(db),legacySchoolFixtures=false,teacherDemo=null,pilotInvitations=createPilotInvitations(),operationsEnabled=process.env.CONTENT_OPERATIONS_ENABLED==='true'||(!process.env.DATABASE_URL&&process.env.NODE_ENV!=='production'),teachingEnabled=process.env.TEACHING_WORKSPACE_ENABLED==='true'||(process.env.NODE_ENV!=='production'&&!process.env.DATABASE_URL)}={}){
+ if(pilotInvitations&&(!teachingEnabled||teacherDemo))throw new Error('Pilot invitations require the teaching workspace and a separate runtime from the local teacher demo.');
  const exposeLegacySchool=db.memory===true&&legacySchoolFixtures===true;
  const progression=createProgression(db,{exposeLegacySchool});
  const personalReview=createPersonalReview(db);
@@ -60,7 +62,13 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  const session=async(res,u)=>{const token=randomBytes(32).toString('hex');await db.run('DELETE FROM sessions WHERE expires_at<?',Date.now());await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)',hashToken(token),u.id,Date.now()+7*86400000);res.cookie('me_session',token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',maxAge:7*86400000,path:'/'});};
  const authLimit=rateLimit({windowMs:15*60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false});
  app.get('/api/health',safe(async(req,res)=>res.json({name:'Makers EduVerse',status:'ok',payments:false,ai:tutor.status().available&&await operations.flag('ai_tutor')})));
- app.get('/api/auth/registration',(req,res)=>res.json({teacherDemo:teacherDemo?.active()===true,accountTypes:teachingEnabled&&!teacherDemo?['student','teacher','guardian']:['student']}));
+ app.get('/api/auth/registration',(req,res)=>res.json({teacherDemo:teacherDemo?.active()===true,pilotInvitations:!!pilotInvitations,open:!!pilotInvitations||teacherDemo?.active()===true||(!teacherDemo&&process.env.NODE_ENV!=='production'),accountTypes:pilotInvitations?pilotAccountTypes:teachingEnabled&&!teacherDemo?['student','teacher','guardian']:['student']}));
+ if(pilotInvitations)app.post('/api/admin/pilot-invitations',auth,roles('platform_admin'),safe(async(req,res)=>{
+  const input=pilotInvitationInput.parse(req.body);
+  const invitation=pilotInvitations.issue(input);
+  await audit(req.user.id,'pilot.invitation.issued.'+input.accountType);
+  res.status(201).json(invitation);
+ }));
  app.get('/api/tutor/status',safe(async(req,res)=>res.json(await operations.flag('ai_tutor')?tutor.status():{available:false,code:'feature_paused',message:'The AI tutor is paused.'})));
  app.post('/api/auth/register',authLimit,safe(async(req,res)=>{
   const demo=teacherDemo?.active()===true;
@@ -70,10 +78,12 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
    if(req.body?.adultConsent!==true)return res.status(400).json({error:'Confirm that you are an adult educator testing with sample data.'});
   }else if(teacherDemo){
    return res.status(403).json({error:'The teacher demo invitation has expired.'});
-  }else if(production&&process.env.ALLOW_REGISTRATION!=='true'){
-   return res.status(503).json({error:'Registration is closed pending safeguarding and email verification setup.'});
+  }else if(production&&!pilotInvitations){
+   return res.status(503).json({error:'Registration is closed. The pilot organiser can arrange access for eligible adults.'});
   }
   const data=registration.parse(req.body);
+  const invitation=pilotInvitations?.verify(req.body?.inviteCode,data);
+  if(pilotInvitations&&!invitation)return res.status(403).json({error:'Use a valid invitation for this email address and account type.'});
   if(data.accountType!=='student'&&(!teachingEnabled||teacherDemo))return res.status(403).json({error:'This account type is currently unavailable.'});
   if(!demo&&production&&data.accountType==='student'&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});
   const salt=randomBytes(16).toString('hex');
@@ -81,8 +91,10 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
   const u={id:randomUUID(),...data,role:{student:'student',teacher:'teacher_applicant',guardian:'guardian_applicant'}[data.accountType]};
   try{
    await db.context(u.id,()=>db.transaction(async()=>{
+    if(invitation&&!pilotInvitations.verify(req.body?.inviteCode,data))throw new SafetyError('invitation_expired',403,'This invitation expired.');
     await db.run('INSERT INTO users(id,email,password_hash,name,role,level,created_at) VALUES(?,?,?,?,?,?,?)',u.id,u.email,`${salt}:${derived.toString('hex')}`,u.name,u.role,u.level,new Date().toISOString());
-    await audit(u.id,demo?'account.created.teacher-demo':'account.created.consent-attested');
+    if(invitation)await db.run('INSERT INTO pilot_invitation_redemptions(nonce_hash,expires_at) VALUES(?,?)',invitation.digest,invitation.expiresAt);
+    await audit(u.id,demo?'account.created.teacher-demo':invitation?'account.created.pilot-invitation':'account.created.consent-attested');
     await safety.profile(u);
     if(u.role==='teacher_applicant'){await startEducatorApplication(db,u.id);await audit(u.id,'educator.application.pending');}
     if(u.role==='guardian_applicant'){await db.run('INSERT INTO guardian_verifications(user_id,created_at) VALUES(?,?)',u.id,Date.now());await audit(u.id,'guardian.application.pending');}

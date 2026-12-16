@@ -1,5 +1,7 @@
 # GitHub and Supabase transition
 
+See the [backend migration audit and pilot guide](BACKEND_MIGRATION.md) for the current hosted schema findings, route matrix, and invitation workflow.
+
 ## Source and full application
 
 The application retains a single React frontend, Express API, shared curriculum and PostgreSQL-backed account system. The `teacher-portal` development branch starts from the protected-demo history on `staging-supabase`. The Vercel wrapper and rewrites were removed from the development branch. The baseline retains them for historical recovery. No Vercel deployment workflow, scheduled task, client package or OAuth redirect was tied to this application.
@@ -20,7 +22,7 @@ The local SQL files `014`–`017` add classroom assignments, private writing and
 
 `npm run build:edge` generates the `read-catalogue` function snapshot from the shared public API. The function handles `GET /subjects` and `GET /pathways/lab/:id` under its function URL. It accepts only allowlisted public responses and requires the Supabase gateway's JWT validation when deployed. It has no connection to learner tables or secret providers. [Supabase Edge Functions deployment](https://supabase.com/docs/guides/functions/deploy)
 
-The Node server continues to handle password hashing, same-origin cookies and MFA, account recovery, guardian authorization, assessments and progress, assignments, teacher documents, and the moderated AI tutor. Moving them to Supabase Auth or Edge requires a session and identity migration with cross-role verification, secret rotation planning and permission tests. GitHub Pages sends no credentials and uses its packaged public snapshots. A fully authenticated web demonstration needs the existing Node backend on an authorized host or a separately verified Supabase Auth and Edge migration. The AI teaching assistant, full gradebook, and examination builder remain part of the educator roadmap.
+The Node server handles password hashing, same-origin cookies and MFA, guardian authorization, assessments and progress, assignments, teacher documents, and the moderated AI tutor. Moving them to Supabase Auth or Edge requires a session and identity migration with cross-role verification, secret rotation planning and permission tests. Password recovery needs a verified mail and recovery flow. GitHub Pages uses packaged public snapshots. A fully authenticated web pilot needs the existing Node backend on an authorized host or a separately verified Supabase Auth and Edge migration. The AI teaching assistant, full gradebook, and examination builder remain part of the educator roadmap.
 
 ## Future development updates
 

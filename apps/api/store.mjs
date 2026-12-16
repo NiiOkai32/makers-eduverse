@@ -19,6 +19,9 @@ export async function openStore(path=process.env.DATABASE_PATH||'data/makers-edu
   if(!Number.isSafeInteger(max)||max<1)throw new Error('DATABASE_POOL_MAX must be a positive integer.');
   const connectionString=process.env.DATABASE_URL;
   const ca=process.env.DATABASE_CA_PEM;
+  if(process.env.NODE_ENV==='production'&&(process.env.DATABASE_AUTO_MIGRATE!=='false'||!ca)){
+   throw new Error('Production requires approved migrations and a trusted PostgreSQL CA.');
+  }
   const config={connectionString,max,connectionTimeoutMillis:15_000};
   if(ca){
    const url=new URL(connectionString);
@@ -37,10 +40,14 @@ export async function openStore(path=process.env.DATABASE_PATH||'data/makers-edu
     await pool.query('SELECT origin FROM personal_review LIMIT 0');
     await pool.query('SELECT 1 FROM academic_enrollments LIMIT 0');
     await pool.query('SELECT 1 FROM workspace_preferences LIMIT 0');
+    if(process.env.PILOT_INVITATIONS_ENABLED==='true'){
+     const {rows:[permission]}=await pool.query("SELECT has_table_privilege(current_user,to_regclass('pilot_invitation_redemptions'),'INSERT') AS allowed");
+     if(!permission.allowed)throw new Error('The pilot invitation migration and runtime INSERT grant are required.');
+    }
     if(process.env.CONTENT_OPERATIONS_ENABLED==='true')for(const table of ['educational_reports','educational_report_events','editorial_events','platform_feature_flags','platform_feature_events'])await pool.query('SELECT 1 FROM '+table+' LIMIT 0');
     if(process.env.TEACHING_WORKSPACE_ENABLED==='true')for(const table of ['teaching_assignment_details','educator_applications','educator_documents'])await pool.query('SELECT 1 FROM '+table+' LIMIT 0');
    }else{
-    await pool.query(schema);for(const name of ['001_curriculum.sql','002_policies.sql','003_curriculum_review.sql','004_lab_notebooks.sql','005_lab_policies.sql','006_safeguarding.sql','007_safeguarding_policies.sql','008_progression.sql','009_progression_policies.sql','010_personal_review.sql','011_personal_review_policies.sql','012_student_studio.sql','013_student_studio_policies.sql','014_teaching_workspace.sql','015_teaching_workspace_policies.sql','016_educators.sql','017_educators_policies.sql','018_content_operations.sql','019_content_operations_policies.sql','020_review_reinforcement.sql','021_academic_workspace.sql','022_academic_workspace_policies.sql'])await pool.query(readFileSync(new URL('../../database/migrations/'+name,import.meta.url),'utf8'));
+    await pool.query(schema);for(const name of ['001_curriculum.sql','002_policies.sql','003_curriculum_review.sql','004_lab_notebooks.sql','005_lab_policies.sql','006_safeguarding.sql','007_safeguarding_policies.sql','008_progression.sql','009_progression_policies.sql','010_personal_review.sql','011_personal_review_policies.sql','012_student_studio.sql','013_student_studio_policies.sql','014_teaching_workspace.sql','015_teaching_workspace_policies.sql','016_educators.sql','017_educators_policies.sql','018_content_operations.sql','019_content_operations_policies.sql','020_review_reinforcement.sql','021_academic_workspace.sql','022_academic_workspace_policies.sql','023_pilot_invitation_redemptions.sql','024_pilot_invitation_policies.sql'])await pool.query(readFileSync(new URL('../../database/migrations/'+name,import.meta.url),'utf8'));
    }
   }catch(error){await pool.end();throw error;}
   const identity=new AsyncLocalStorage(),transactions=new AsyncLocalStorage();const sql=s=>{let i=0;return s.replace(/\?/g,()=>`$${++i}`)};
@@ -61,6 +68,7 @@ export async function openStore(path=process.env.DATABASE_PATH||'data/makers-edu
  db.exec(readFileSync(new URL('../../database/migrations/016_educators.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../../database/migrations/018_content_operations.sql',import.meta.url),'utf8'));
  db.exec(readFileSync(new URL('../../database/migrations/021_academic_workspace.sql',import.meta.url),'utf8'));
+ db.exec(readFileSync(new URL('../../database/migrations/023_pilot_invitation_redemptions.sql',import.meta.url),'utf8'));
  const hasReviewOrigin=()=>db.prepare('PRAGMA table_info(personal_review)').all().some(column=>column.name==='origin');
  if(!hasReviewOrigin()){
   db.exec('PRAGMA busy_timeout=5000; BEGIN IMMEDIATE');

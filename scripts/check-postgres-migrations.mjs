@@ -20,9 +20,11 @@ try{
   GRANT SELECT ON safety_guardian_links,guardian_verifications TO makers_ci_session;
   GRANT SELECT,INSERT ON academic_periods,academic_enrollments TO makers_ci_session;
   GRANT SELECT,INSERT,UPDATE ON workspace_preferences TO makers_ci_session;
+  GRANT INSERT ON pilot_invitation_redemptions TO makers_ci_session;
   INSERT INTO users(id,email,password_hash,name,role,level,created_at) VALUES
    ('ci-student','student@example.test','x','Synthetic Student','student','JHS 1','2027-01-01'),
-   ('ci-reviewer','reviewer@example.test','x','Synthetic Reviewer','platform_admin','JHS 1','2027-01-01');
+   ('ci-reviewer','reviewer@example.test','x','Synthetic Reviewer','platform_admin','JHS 1','2027-01-01'),
+   ('ci-applicant','applicant@example.test','x','Synthetic Applicant','teacher_applicant','JHS 1','2027-01-01');
   SET LOCAL ROLE makers_ci_session;
   SELECT set_config('makers.user_id','ci-student',true);
   INSERT INTO educational_reports(id,target_kind,target_id,category,created_at,updated_at)
@@ -42,7 +44,15 @@ try{
  assert.equal((await connection.query('SELECT * FROM academic_periods')).rowCount,1);
  assert.equal((await connection.query('SELECT * FROM academic_enrollments')).rowCount,0);
  assert.equal((await connection.query('SELECT * FROM workspace_preferences')).rowCount,0);
- console.log('PostgreSQL migrations applied twice. Content, enrollment and preference row policies verified.');
+ await connection.query("SELECT set_config('makers.user_id','ci-applicant',true)");
+ await connection.query('INSERT INTO pilot_invitation_redemptions VALUES(\'synthetic-nonce\',123)');
+ await connection.query("SELECT set_config('makers.user_id','ci-student',true)");
+ await connection.query('SAVEPOINT denied_redemption');
+ await assert.rejects(connection.query("INSERT INTO pilot_invitation_redemptions VALUES('student-nonce',123)"),{code:'42501'});
+ await connection.query('ROLLBACK TO SAVEPOINT denied_redemption');
+ const setting=await connection.query("SELECT proconfig FROM pg_proc WHERE oid='makers_role()'::regprocedure");
+ assert.ok(setting.rows[0].proconfig.includes('search_path=pg_catalog, public, pg_temp'));
+ console.log('PostgreSQL migrations applied twice. Content, enrollment, preference and pilot invitation row policies verified.');
 }finally{
  await connection.query('ROLLBACK').finally(()=>connection.release());
  await pool.end();

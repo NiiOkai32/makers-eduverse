@@ -12,6 +12,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run build:edge
       - run: npm audit --omit=dev
   migrations:
     runs-on: ubuntu-latest
