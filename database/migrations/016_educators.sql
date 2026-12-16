@@ -1,4 +1,4 @@
-﻿CREATE TABLE IF NOT EXISTS educator_applications (
+CREATE TABLE IF NOT EXISTS educator_applications (
  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','verified','declined','revoked')),
  revision INTEGER NOT NULL DEFAULT 1,
