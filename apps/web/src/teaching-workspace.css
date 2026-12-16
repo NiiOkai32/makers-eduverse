@@ -1,0 +1,13 @@
+.teaching-workspace{display:grid;gap:1rem}
+.teaching-workspace .panel{min-width:0}
+.teaching-form{display:grid;gap:.85rem;max-width:52rem;margin-block:1rem}
+.teaching-form label,.teaching-workspace>.panel>label{display:grid;gap:.35rem;min-width:0}
+.teaching-form :is(input:not([type=radio]),select,textarea),.teaching-workspace>.panel>label select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.65rem;min-width:0;width:100%}
+.teaching-form fieldset{border:0;padding:0;min-width:0}
+.teaching-form .option{display:flex}
+.teaching-form>button{justify-self:start}
+.teaching-form :is(button,input,textarea,select):focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.teaching-rubric,.teaching-feedback dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1rem}
+.teaching-feedback{padding:1rem;border-inline-start:4px solid var(--green);background:var(--bg);margin-block:1rem}
+.teaching-feedback dd{margin:0;font-weight:600}
+.teaching-mistakes>li,.teaching-flag{border-top:1px solid var(--line);padding-block:.8rem}

@@ -6,6 +6,10 @@ const sections=['Start here','Learn and practise','Plan and review','Safety and 
 type Section=typeof sections[number];
 type Topic={id:string;section:Section;title:string;summary:string;steps:string[];page:string;action:string;studioTab?:string;note?:string};
 const topics:Topic[]=[
+ {id:'educator-portal',section:'Staff tools',title:'Prepare lessons in the educator workspace',summary:'Plan teaching with the shared curriculum, save resources and export documents.',page:'Educator workspace',action:'Open educator workspace',steps:['Register as a teacher. You can prepare private material while a reviewer checks your educator status.','Choose a year and subject in Curriculum explorer. Generate and edit a lesson plan, scheme or resource before saving it.','Use the learner copy of a worksheet for distribution. Verified teachers can use lab presentation controls after authenticator verification.']},
+ {id:'classwork',section:'Plan and review',title:'Complete assigned work and revise writing',summary:'Open assignments, check answers and submit a revision.',page:'Classroom workspace',action:'Open classroom workspace',steps:['Choose an assignment and check the instructions and due date. Open the lesson or answer the guided exercise.','For writing, submit your draft. When the teacher reviews it, read the rubric, strength and the suggested revision.','Use that feedback to submit a new version. Earlier versions and their feedback stay in the assignment.'],note:'Sign in with an enrolled learner account in a deployment that offers the classroom workspace.'},
+ {id:'teacher-workspace',section:'Staff tools',title:'Set classwork and follow up on mistakes',summary:'Assign practice and review the results for your class.',page:'Classroom workspace',action:'Open classroom workspace',steps:['Verify your authenticator in Safety & family and choose your classroom. A platform administrator sets up the class and enrols learners.','Assign a lesson quiz, guided exercise or writing task. Open assignment results to see common quiz mistakes and set a follow-up exercise.','For writing, score the four criteria, identify a strength and give the learner a specific revision step.']},
+ {id:'indicator-check',section:'Staff tools',title:'Flag lesson gaps and check assessment alignment',summary:'Use source-backed indicators in curriculum review.',page:'Classroom workspace',action:'Open classroom workspace',steps:['Choose a lesson and flag an issue with depth, placement or assessment.','A curriculum reviewer can select an active published indicator mapping, choose a scored question and explain how it checks the indicator.','Resolve flags once addressed. The review count tracks distinct indicators with both a published lesson mapping and a reviewed assessment.']},
  {id:'account',section:'Start here',title:'Set up a learner account',summary:'Choose a school year and save learning to your own account.',page:'sign-in',action:'Open account options',steps:['Select Sign in, then choose Create an account if this is your first visit.','Use an email address you can access and create a password of at least 12 characters. Select your school year.','Read the development account permission statement. If you are under 18, ask a safe parent or guardian to help.'],note:'You can browse public lessons and try many models as a guest. A learner account is needed to save personal progress. Registration does not verify age or unlock live AI.'},
  {id:'overview',section:'Start here',title:'Find your way around',summary:'Pick a starting point from the overview and grouped navigation.',page:'Overview',action:'Go to Overview',steps:['Open the navigation menu on a phone, or use the sidebar on a larger screen.','Under Learn, choose the roadmap for a sequence, My subjects for browsing, or Student studio for interactive activities.','Under Practice and Track progress, find labs, quizzes, revision, saved lessons and study goals. Use How to use to return here.']},
  {id:'roadmap',section:'Start here',title:'Find your next lesson',summary:'Follow the roadmap, complete prerequisites and try a starting check.',page:'Learning roadmap',action:'Open Learning roadmap',steps:['Choose a year and subject. Open Review foundations or See what to learn first to understand prerequisite topics.','If a starting check is available, sign in and submit it once. Use the result to decide what to review.','Use Continue learning to open an available lesson or resume a guided lesson you already started.'],note:'A lesson with mandatory prerequisites can be previewed. Guided starts and scored assessments use the prerequisite checks. Practical mastery can require additional evidence.'},
@@ -38,11 +42,20 @@ function loadCompleted(){
  try{const value=JSON.parse(localStorage.getItem(completionKey)||'[]');return new Set<string>(Array.isArray(value)?value.filter((id:unknown):id is string=>typeof id==='string'&&quick.includes(id)):[])}catch{return new Set<string>()}
 }
 
-export default function AppGuide({onOpen,from}:{onOpen:(page:string,studioTab?:string)=>void;from?:string}){
+export default function AppGuide({onOpen,from,classroomRole,educatorRole}:{onOpen:(page:string,studioTab?:string)=>void;from?:string;classroomRole?:string;educatorRole?:string}){
  const [section,S]=useState<Section|'All topics'>('All topics'),[query,Q]=useState(''),[completed,C]=useState(loadCompleted);
  const [expanded,E]=useState<string|null>(()=>topics.find(t=>t.page===from)?.id??null);
  const needle=query.trim().toLowerCase();
- const visible=topics.filter(topic=>(section==='All topics'||topic.section===section)&&(!needle||[topic.title,topic.summary,topic.page,topic.section,...topic.steps,topic.note||''].join(' ').toLowerCase().includes(needle)));
+ const visible=topics.filter(topic=>{
+  if(topic.page==='Educator workspace'&&!['teacher','teacher_applicant'].includes(educatorRole||''))return false;
+  if(topic.page==='Classroom workspace'){
+   if(!classroomRole)return false;
+   if(classroomRole==='student'&&topic.id!=='classwork')return false;
+   if(classroomRole!=='student'&&topic.id==='classwork')return false;
+   if(classroomRole==='curriculum_specialist'&&topic.id==='teacher-workspace')return false;
+  }
+  return (section==='All topics'||topic.section===section)&&(!needle||[topic.title,topic.summary,topic.page,topic.section,...topic.steps,topic.note||''].join(' ').toLowerCase().includes(needle));
+ });
  const toggleComplete=(id:string)=>{
   const next=new Set(completed);
   if(next.has(id))next.delete(id);else next.add(id);

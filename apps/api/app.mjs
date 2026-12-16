@@ -14,21 +14,23 @@ import {readFileSync} from 'node:fs';
 import {curriculumCatalogue,reviewCandidate} from '../../packages/curriculum/repository.mjs';
 import {experiments} from '../../packages/learning/labs.mjs';
 import {subjectCatalogue} from '../../packages/curriculum/subjects.mjs';
-import {sourceReference} from '../../packages/learning/source-reference.mjs';
+import {snapshotLesson} from './public-lesson.mjs';
 import {createTutorService,TutorError,TUTOR_LIMITS,containsTutorSecret} from './tutor.mjs';
 import {createSafetyService,SafetyError,PRIVILEGED} from './safety/service.mjs';
 import {mountSafetyRoutes} from './safety/routes.mjs';
 import {screenPrivacy} from './safety/privacy.mjs';
 import {localSafety,approvedFallback} from './safety/policy.mjs';
 import {resolveTutorContext} from './tutor-context.mjs';
-import {checkGuidedAnswer,lessonStudyGuide,maxAnswerLength} from '../../packages/learning/study-guide.mjs';
+import {checkGuidedAnswer,maxAnswerLength} from '../../packages/learning/study-guide.mjs';
 import {teacherDemoMethod} from './teacher-demo.mjs';
+import {mountEducators,startEducatorApplication} from './educators.mjs';
+import {exportWriting,mountTeaching} from './teaching-workspace.mjs';
 const scrypt=promisify(scryptCb);const hashToken=t=>createHash('sha256').update(t).digest('hex');
 const profile=u=>({id:u.id,name:u.name,email:u.email,role:u.role,level:u.level});
 const credentials=z.object({email:z.email().max(254).transform(s=>s.toLowerCase()),password:z.string().min(12).max(128)});
-const registration=credentials.extend({name:z.string().trim().min(2).max(80),level:z.enum(levels),adultConsent:z.literal(true)});
+const registration=credentials.extend({name:z.string().trim().min(2).max(80),level:z.enum(levels),adultConsent:z.literal(true),accountType:z.enum(['student','teacher','guardian']).default('student')});
 const safe=f=>async(req,res,next)=>{try{await f(req,res,next)}catch(e){next(e)}};
-export function createApp(db,{tutor=createTutorService(),safety=createSafetyService(db),legacySchoolFixtures=false,teacherDemo=null}={}){
+export function createApp(db,{tutor=createTutorService(),safety=createSafetyService(db),legacySchoolFixtures=false,teacherDemo=null,teachingEnabled=process.env.TEACHING_WORKSPACE_ENABLED==='true'||(process.env.NODE_ENV!=='production'&&!process.env.DATABASE_URL)}={}){
  const exposeLegacySchool=db.memory===true&&legacySchoolFixtures===true;
  const progression=createProgression(db,{exposeLegacySchool});
  const personalReview=createPersonalReview(db);
@@ -53,7 +55,7 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  const session=async(res,u)=>{const token=randomBytes(32).toString('hex');await db.run('DELETE FROM sessions WHERE expires_at<?',Date.now());await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)',hashToken(token),u.id,Date.now()+7*86400000);res.cookie('me_session',token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',maxAge:7*86400000,path:'/'});};
  const authLimit=rateLimit({windowMs:15*60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false});
  app.get('/api/health',(req,res)=>res.json({name:'Makers EduVerse',status:'ok',payments:false,ai:tutor.status().available}));
- app.get('/api/auth/registration',(req,res)=>res.json({teacherDemo:teacherDemo?.active()===true}));
+ app.get('/api/auth/registration',(req,res)=>res.json({teacherDemo:teacherDemo?.active()===true,accountTypes:teachingEnabled&&!teacherDemo?['student','teacher','guardian']:['student']}));
  app.get('/api/tutor/status',(req,res)=>res.json(tutor.status()));
  app.post('/api/auth/register',authLimit,safe(async(req,res)=>{
   const demo=teacherDemo?.active()===true;
@@ -67,15 +69,18 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
    return res.status(503).json({error:'Registration is closed pending safeguarding and email verification setup.'});
   }
   const data=registration.parse(req.body);
-  if(!demo&&production&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});
+  if(data.accountType!=='student'&&(!teachingEnabled||teacherDemo))return res.status(403).json({error:'This account type is currently unavailable.'});
+  if(!demo&&production&&data.accountType==='student'&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});
   const salt=randomBytes(16).toString('hex');
   const derived=await scrypt(data.password,salt,64);
-  const u={id:randomUUID(),...data,role:'student'};
+  const u={id:randomUUID(),...data,role:{student:'student',teacher:'teacher_applicant',guardian:'guardian_applicant'}[data.accountType]};
   try{
    await db.context(u.id,()=>db.transaction(async()=>{
     await db.run('INSERT INTO users(id,email,password_hash,name,role,level,created_at) VALUES(?,?,?,?,?,?,?)',u.id,u.email,`${salt}:${derived.toString('hex')}`,u.name,u.role,u.level,new Date().toISOString());
     await audit(u.id,demo?'account.created.teacher-demo':'account.created.consent-attested');
     await safety.profile(u);
+    if(u.role==='teacher_applicant'){await startEducatorApplication(db,u.id);await audit(u.id,'educator.application.pending');}
+    if(u.role==='guardian_applicant'){await db.run('INSERT INTO guardian_verifications(user_id,created_at) VALUES(?,?)',u.id,Date.now());await audit(u.id,'guardian.application.pending');}
     if(demo){
      if(!teacherDemo.active())throw new SafetyError('demo_ended',403,'The teacher demo invitation has expired.');
      await db.run("UPDATE safety_profiles SET age_band='adult',assurance='verified',assured_until=?,method=?,evidence_hash=?,ai_paused=0 WHERE user_id=?",teacherDemo.expiresAt,teacherDemoMethod,teacherDemo.inviteHash,u.id);
@@ -98,7 +103,7 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  app.get('/api/lessons/:id',(req,res)=>{
   const lesson=lessons.find(item=>item.id===req.params.id);
   if(!lesson)return res.status(404).json({error:'Lesson not found.'});
-  return res.json({...publicLesson(lesson),studyGuide:lessonStudyGuide(lesson),curriculumSource:sourceReference(lesson,sourceDocuments)});
+  return res.json(snapshotLesson(lesson,sourceDocuments));
  });
  app.post('/api/lessons/:id/guided-practice',safe(async(req,res)=>{
   const lesson=lessons.find(item=>item.id===req.params.id);
@@ -162,7 +167,7 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  }));
  app.post('/api/plans',auth,safe(async(req,res)=>{const d=z.object({title:z.string().trim().min(2).max(120),dueDate:z.iso.date()}).parse(req.body);const id=randomUUID();await db.run('INSERT INTO plans(id,user_id,title,due_date) VALUES(?,?,?,?)',id,req.user.id,d.title,d.dueDate);res.status(201).json({id})}));
  app.patch('/api/plans/:id',auth,safe(async(req,res)=>{const d=z.object({done:z.boolean()}).parse(req.body);await db.run('UPDATE plans SET done=? WHERE id=? AND user_id=?',Number(d.done),req.params.id,req.user.id);res.json({ok:true})}));
- app.get('/api/account/export',auth,safe(async(req,res)=>res.json({profile:profile(req.user),attempts:await db.all('SELECT * FROM attempts WHERE user_id=?',req.user.id),plans:await db.all('SELECT * FROM plans WHERE user_id=?',req.user.id),labObservations:await db.all('SELECT * FROM lab_observations WHERE user_id=?',req.user.id),studentStudio:await exportStudio(db,req.user.id),personalReview:await db.all('SELECT lesson_id,question_id,due_at,mistakes,reviews FROM personal_review WHERE user_id=?',req.user.id),learningPathVisits:await db.all('SELECT lesson_id,opened_at FROM learning_path_visits WHERE user_id=?',req.user.id),learningPathEvidence:await db.all('SELECT lesson_id,kind,score,created_at FROM learning_path_evidence WHERE user_id=?',req.user.id)})));
+ app.get('/api/account/export',auth,safe(async(req,res)=>res.json({profile:profile(req.user),attempts:await db.all('SELECT * FROM attempts WHERE user_id=?',req.user.id),plans:await db.all('SELECT * FROM plans WHERE user_id=?',req.user.id),labObservations:await db.all('SELECT * FROM lab_observations WHERE user_id=?',req.user.id),studentStudio:await exportStudio(db,req.user.id),writing:await exportWriting(db,safety.vault,req.user.id),personalReview:await db.all('SELECT lesson_id,question_id,due_at,mistakes,reviews FROM personal_review WHERE user_id=?',req.user.id),learningPathVisits:await db.all('SELECT lesson_id,opened_at FROM learning_path_visits WHERE user_id=?',req.user.id),learningPathEvidence:await db.all('SELECT lesson_id,kind,score,created_at FROM learning_path_evidence WHERE user_id=?',req.user.id)})));
  app.get('/api/admin/audit',auth,roles('platform_admin'),safe(async(req,res)=>res.json(await db.all('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 100'))));
  app.get('/api/author/drafts',auth,roles('teacher','curriculum_specialist','platform_admin'),safe(async(req,res)=>res.json(await db.all('SELECT * FROM lesson_drafts WHERE author_id=?',req.user.id))));
  app.post('/api/author/drafts',auth,roles('teacher','curriculum_specialist','platform_admin'),safe(async(req,res)=>{const d=z.object({title:z.string().min(3).max(120),components:z.array(z.object({type:z.enum(['text','fraction','circuit','quadratic']),text:z.string().max(5000).optional()})).min(1).max(30)}).parse(req.body);const id=randomUUID();await db.run('INSERT INTO lesson_drafts(id,author_id,title,body) VALUES(?,?,?,?)',id,req.user.id,d.title,JSON.stringify(d.components));await audit(req.user.id,'lesson.draft.created');res.status(201).json({id,status:'draft'})}));
@@ -174,6 +179,8 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  }
  mountSafetyRoutes(app,db,safety,{auth,safe,roles,tutor});
  mountProgression(app,db,progression,{auth,roles,safe,safety});
+ mountTeaching(app,db,progression,{auth,roles,safe,safety,enabled:teachingEnabled,classroomEnabled:teachingEnabled&&process.env.NODE_ENV!=='production'&&!process.env.DATABASE_URL});
+ mountEducators(app,db,progression,{auth,roles,safe,audit,subjects,enabled:teachingEnabled});
  mountPersonalReview(app,personalReview,{auth,safe});
  mountStudio(app,db,progression,{auth,safe,roles});
  app.post('/api/tutor',auth,tutorLimit,safe(async(req,res)=>{

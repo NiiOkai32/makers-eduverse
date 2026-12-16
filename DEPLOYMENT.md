@@ -1,6 +1,14 @@
 # Makers EduVerse deployment
 
-The restricted staging deployment runs the Node API on Vercel with Supabase PostgreSQL. A static hosting setup can serve the frontend, while account creation, progress and AI chat require the API.
+## Classroom demo
+
+The unified portal uses the account, database and migration setup described in [Makers EduVerse for Educators](docs/EDUCATOR_PORTAL.md). Hosted educator planning can be enabled independently of the synthetic classroom routes.
+
+Run `npm run build` followed by `npm run demo:teaching` and open `http://127.0.0.1:4011`. The loopback demo uses synthetic accounts and a separate SQLite database. Credentials are saved locally in the ignored `data/teaching-demo/accounts.json`. Staff set up their authenticator in **Safety & family**, then open **Classroom workspace**. Use the learner account to complete assignments and submit writing. Use the business learner to try the SHS 1 profit and loss starting check in **Learning roadmap**.
+
+For a hosted pilot, apply migrations `014_teaching_workspace.sql` and `015_teaching_workspace_policies.sql` within the private application schema. Give the app runtime role `SELECT` and `INSERT` on the four new teaching tables, plus column-level `UPDATE` for writing feedback, exercise progress and flag resolution. Verify row policies with separately authenticated teachers and learners in different classes. Enable `TEACHING_WORKSPACE_ENABLED=true` after testing the policies and configuring `SAFETY_DATA_KEY`. Teachers and curriculum reviewers use their provisioned staff roles and MFA. A platform administrator enrols eligible existing learner accounts.
+
+GitHub stores the source and Supabase provides PostgreSQL. The existing Node server runs the full application. A separately built, read-only GitHub Pages demonstration serves public lesson and simulation content.
 
 ## Local built preview
 `npm run build`, set APP_ORIGIN=http://127.0.0.1:4000, then `npm start`. Production assets are served by the API. Local dev runs with `npm run dev` at port 5173.
@@ -36,6 +44,6 @@ Configure SAFETY_DATA_KEY in the server secret manager, test backup recovery and
 
 This phase exposes Revision notebook and device-specific reading preferences. Staff continue to manage platform safety and curriculum. Classroom, teacher assignment and school enrolment endpoints are unavailable in standard app instances. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for rollout gates and the readiness audit.
 
-## Restricted Vercel preview
+## GitHub Pages and Supabase
 
-Deploy the staging branch to Preview and require Vercel Authentication. The preview handler uses production safety controls and sets the allowed origin to the generated deployment URL. Supply `DATABASE_URL`, `PGPASSWORD`, `DATABASE_CA_PEM` and `SAFETY_DATA_KEY` in Preview settings. Teacher-demo registration requires a time-limited invitation configured with `TEACHER_DEMO_INVITE_HASH` and `TEACHER_DEMO_UNTIL`. The invited adults' tutor additionally requires `TUTOR_ENABLED=true` and a Preview-only `OPENAI_API_KEY`. Use sample accounts and questions for the demo.
+See the [GitHub and Supabase transition](docs/GITHUB_SUPABASE.md) for the public demo build, the read-only Edge Function, remaining backend requirements and branch update commands.

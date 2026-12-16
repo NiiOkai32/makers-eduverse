@@ -1,0 +1,20 @@
+﻿const allowedOrigin='https://niiokai32.github.io';
+const prefix='/read-catalogue';
+export function serveCatalogue(request,snapshot){
+ const url=new URL(request.url);
+ const origin=request.headers.get('Origin');
+ const headers={'Vary':'Origin','X-Content-Type-Options':'nosniff'};
+ if(origin&&origin!==allowedOrigin)return Response.json({error:'Origin unavailable.'},{status:403,headers});
+ if(origin)headers['Access-Control-Allow-Origin']=origin;
+ if(request.method==='OPTIONS'){
+  headers['Access-Control-Allow-Methods']='GET, HEAD, OPTIONS';
+  headers['Access-Control-Allow-Headers']='authorization, apikey, content-type, x-client-info';
+  return new Response(null,{status:204,headers});
+ }
+ if(!['GET','HEAD'].includes(request.method))return Response.json({error:'Read-only endpoint.'},{status:405,headers:{...headers,Allow:'GET, HEAD, OPTIONS'}});
+ const path=url.pathname.split(prefix).at(-1);
+ if(url.search||!path||!Object.hasOwn(snapshot,path))return Response.json({error:'Catalogue route unavailable.'},{status:404,headers});
+ headers['Cache-Control']='public, max-age=120';
+ headers['Content-Type']='application/json; charset=utf-8';
+ return new Response(request.method==='HEAD'?null:JSON.stringify(snapshot[path]),{headers});
+}

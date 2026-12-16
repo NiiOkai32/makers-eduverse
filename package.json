@@ -15,6 +15,8 @@
     "dev": "node scripts/dev.mjs",
     "demo": "npm run build && node --env-file-if-exists=.env scripts/teacher-demo.mjs",
     "build": "tsc --noEmit && vite build --config apps/web/vite.config.ts && node scripts/offline.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages --config apps/web/vite.config.ts && node scripts/public-demo.mjs --pages && node scripts/offline.mjs --pages",
+    "build:edge": "node scripts/public-demo.mjs --edge",
     "start": "node --env-file-if-exists=.env apps/api/server.mjs",
     "test": "node --test tests/*.test.mjs",
     "ingest": "node apps/worker/ingest.mjs",
@@ -36,7 +38,8 @@
     "test:studio-browser": "node tests/student-studio.browser.mjs",
     "test:guide-browser": "node tests/app-guide.browser.mjs",
     "test:subjects-browser": "node tests/subjects.browser.mjs",
-    "subjects:audit": "node scripts/subject-coverage.mjs"
+    "subjects:audit": "node scripts/subject-coverage.mjs",
+    "demo:teaching": "node scripts/teaching-demo.mjs"
   },
   "dependencies": {
     "express": "^5.2.1",

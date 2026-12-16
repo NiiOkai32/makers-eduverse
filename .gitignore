@@ -11,3 +11,5 @@ playwright-report/
 
 # Official source text is for internal research; export only metadata.
 curriculum/extracted/
+dist-pages/
+supabase/functions/read-catalogue/snapshot.generated.ts

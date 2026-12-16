@@ -9,7 +9,7 @@ const groups=[
  {name:'Help & account',links:[['How to use',CircleHelp],['Learning support',LifeBuoy],['Ask a question',MessageCircle],['Safety & family',ShieldCheck],['Settings & help',Settings],['Curriculum',BookOpen]]},
 ] as const;
 
-export default function AppNavigation({page,lessonOpen,mobile,onClose,onNavigate,onChat}:{page:string;lessonOpen:boolean;mobile:boolean;onClose:()=>void;onNavigate:(page:string)=>void;onChat:()=>void}){
+export default function AppNavigation({page,lessonOpen,mobile,onClose,onNavigate,onChat,showTeaching=false,home='Overview',publicDemo=false}:{publicDemo?:boolean;home?:string;showTeaching?:boolean;page:string;lessonOpen:boolean;mobile:boolean;onClose:()=>void;onNavigate:(page:string)=>void;onChat:()=>void}){
  const drawer=useRef<HTMLElement>(null);
  useEffect(()=>{
   if(!mobile)return;
@@ -35,10 +35,11 @@ export default function AppNavigation({page,lessonOpen,mobile,onClose,onNavigate
  return <>
   {mobile&&<button className="scrim" tabIndex={-1} aria-label="Dismiss navigation" onClick={()=>{onClose();document.getElementById('open-app-navigation')?.focus()}}/>}
   <aside id="app-navigation" ref={drawer} className={'sidebar app-sidebar '+(mobile?'open':'')} role={mobile?'dialog':undefined} aria-modal={mobile||undefined} aria-label={mobile?'Application menu':undefined}>
-   <div className="sidebar-brand-row"><a href="#" className="brand" onClick={e=>{e.preventDefault();onNavigate('Overview')}}><span className="brand-icon"><BookOpen size={25} aria-hidden="true"/><i/></span><span>Makers<span className="brand-sub">EduVerse<span className="brand-dot">.</span></span></span></a><button className="icon-btn nav-close" aria-label="Close navigation" onClick={()=>{onClose();document.getElementById('open-app-navigation')?.focus()}}><X size={20} aria-hidden="true"/></button></div>
+   <div className="sidebar-brand-row"><a href="#" className="brand" onClick={e=>{e.preventDefault();onNavigate(home)}}><span className="brand-icon"><BookOpen size={25} aria-hidden="true"/><i/></span><span>Makers<span className="brand-sub">EduVerse<span className="brand-dot">.</span></span></span></a><button className="icon-btn nav-close" aria-label="Close navigation" onClick={()=>{onClose();document.getElementById('open-app-navigation')?.focus()}}><X size={20} aria-hidden="true"/></button></div>
    <nav aria-label="Main navigation" className="nav-groups">{groups.map(group=><section aria-label={group.name} className="nav-group" key={group.name}>
     <h2>{group.name}</h2>
-    {group.links.map(([label,Icon])=>{
+    {(home!=='Overview'&&group.name==='Learn'?[[home,LayoutDashboard] as const,...group.links]:showTeaching&&group.name==='Track progress'?[['Classroom workspace',GraduationCap] as const,...group.links]:group.links).map(([label,Icon])=>{
+     if(publicDemo&&['Saved lessons','Study planner','My progress','Revision notebook','Ask a question','Safety & family','Settings & help','Learning support'].includes(label))return null;
      const destination=label==='Settings & help'?'Settings':label;
      const selected=!lessonOpen&&page===destination;
      return <button key={label} className={'nav-item'+(selected?' current':'')} aria-current={selected?'page':undefined} onClick={()=>label==='Ask a question'?onChat():onNavigate(destination)}><Icon size={18} aria-hidden="true"/><span>{label}</span></button>;

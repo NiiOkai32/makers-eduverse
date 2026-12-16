@@ -13,6 +13,11 @@ export const diagnostics=[
  pack('cell-v1','Cell structure check','shs-1-cell-structure',[item('Which structure controls entry into and exit from a cell?',['cell membrane','the cell membrane','plasma membrane','the plasma membrane']),item('Where is most DNA held in a typical animal cell?',['nucleus','the nucleus'])]),
  pack('atom-v1','Atomic symbols check','shs-1-atomic-particles',[item('An atom has mass number 23 and atomic number 11. How many neutrons does it have?',['12']),item('How many electrons does the neutral atom have?',['11'])]),
  pack('motion-v1','Motion graph starting check','shs-1-motion-graphs',[item('A position changes by 12 metres in 4 seconds at constant velocity. What is the velocity in metres per second?',['3','3 m/s']),item('What does a horizontal position-time line indicate?',['Position stays constant.'],['Speed increases.','Position stays constant.','Velocity is negative.','Acceleration is constant and positive.'])]),
+ {...pack('profit-and-loss-v1','Profit and loss starting check','shs-business-cost-price',[
+  item('A stall sells 15 items at GH₵8 each. What is the sales revenue in cedis?',['120','gh₵120','120 cedis']),
+  item('A stall has total variable costs of GH₵60 and pays GH₵35 in rent. What is the total cost in cedis?',['95','gh₵95','95 cedis']),
+  item('At GH₵120 revenue and GH₵95 total cost, what is the result?',['GH₵25 profit'],['GH₵25 profit','GH₵25 loss','GH₵215 profit'])
+ ]),foundationId:'basic-5-money'},
 ];
 const normal=s=>s.trim().toLowerCase().replace(/\s*:\s*/g,':').replace(/\s+/g,' ');
 export const publicDiagnostic=p=>({id:p.id,title:p.title,lessonId:p.lessonId,questions:p.questions.map(({prompt,options})=>({prompt,options}))});

@@ -1,0 +1,93 @@
+﻿import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createApp} from '../apps/api/app.mjs';
+import {openStore} from '../apps/api/store.mjs';
+import {totp} from '../apps/api/safety/crypto.mjs';
+
+test('educator accounts start private, share curriculum data and require independent review and MFA',async t=>{
+ const db=await openStore(':memory:');
+ const server=createApp(db,{teachingEnabled:true}).listen(0,'127.0.0.1');
+ await new Promise(done=>server.once('listening',done));
+ t.after(async()=>{await new Promise(done=>server.close(done));await db.close()});
+ const password='synthetic-educator-password';
+ async function request(path,options={}){
+  const {account,method='GET',body}=options;
+  const response=await fetch('http://127.0.0.1:'+server.address().port+'/api'+path,{method,headers:{'Content-Type':'application/json','X-Eduverse-Client':'web',...(account?{Cookie:account.cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+  const data=path.endsWith('/word')&&response.ok?Buffer.from(await response.arrayBuffer()):await response.json();
+  return {status:response.status,body:data,cookie:response.headers.get('set-cookie')?.split(';')[0]};
+ }
+ async function register(label,accountType){
+  const email=label+'@example.test';
+  const res=await request('/auth/register',{method:'POST',body:{name:'Demo '+label,email,password,level:'JHS 2',adultConsent:true,accountType,role:'platform_admin'}});
+  assert.equal(res.status,201,JSON.stringify(res.body));
+  return {...res.body,cookie:res.cookie};
+ }
+ async function verify(account){
+  const setup=await request('/safety/mfa/enrol',{method:'POST',account,body:{password}});
+  assert.equal(setup.status,200);
+  const verified=await request('/safety/mfa/verify',{method:'POST',account,body:{code:totp(setup.body.secret,Math.floor(Date.now()/30000))}});
+  assert.equal(verified.status,200);
+ }
+ const invalid=await request('/auth/register',{method:'POST',body:{name:'Attempt admin',email:'invalid@example.test',password,level:'JHS 2',adultConsent:true,accountType:'platform_admin'}});
+ assert.equal(invalid.status,400);
+ const teacher=await register('teacher','teacher'),other=await register('other','teacher'),guardian=await register('guardian','guardian'),student=await register('student','student');
+ assert.equal(teacher.role,'teacher_applicant');
+ assert.equal(guardian.role,'guardian_applicant');
+ assert.equal(student.role,'student');
+ assert.deepEqual((await request('/safety/guardian',{account:guardian})).body,{pending:true,children:[]});
+ assert.equal((await request('/teaching/classrooms',{account:teacher})).status,403);
+ assert.equal((await request('/educators/applications',{account:teacher})).status,403);
+ assert.equal((await request('/educators/documents',{account:student})).status,403);
+ assert.equal((await request('/educators/access',{account:teacher})).body.canDemonstrate,false);
+ const subjects=(await request('/subjects')).body;
+ const maths=subjects.find(item=>item.lessonIds.includes('jhs-2-ratio-percentage'));
+ const lesson=await request('/educators/drafts/plan',{method:'POST',account:teacher,body:{lessonId:'jhs-2-ratio-percentage',duration:40}});
+ assert.equal(lesson.status,200,JSON.stringify(lesson.body));
+ assert.match(lesson.body.content,/Previous knowledge/);
+ assert.match(lesson.body.content,/Published indicator mapping pending/);
+ const docs='/educators/documents';
+ const saved=await request(docs,{method:'POST',account:teacher,body:lesson.body});
+ assert.equal(saved.status,201,JSON.stringify(saved.body));
+ const key=saved.body.id;
+ const revision=await request(docs+'/'+key,{method:'PUT',account:teacher,body:{...lesson.body,content:'Explain <reasoning> & compare approaches.',revision:1}});
+ assert.equal(revision.status,200,JSON.stringify(revision.body));
+ assert.equal((await request(docs+'/'+key,{method:'PUT',account:teacher,body:{...lesson.body,revision:1}})).status,409);
+ assert.deepEqual((await request(docs,{account:other})).body,[]);
+ assert.equal((await request(docs+'/'+key+'/word',{account:other})).status,404);
+ const word=await request(docs+'/'+key+'/word',{account:teacher});
+ assert.equal(word.status,200);
+ assert.equal(word.body.readUInt32LE(),0x04034b50);
+ assert.ok(word.body.includes('Explain &lt;reasoning&gt; &amp; compare approaches.'));
+ const scheme=await request('/educators/drafts/scheme',{method:'POST',account:teacher,body:{level:'JHS 2',subjectId:maths.id,start:'2027-01-11',term:'Term 1',weekCount:4,revisionWeeks:[2]}});
+ assert.equal(scheme.status,200,JSON.stringify(scheme.body));
+ assert.match(scheme.body.content,/Week 2 · 2027-01-18\nRevision/);
+ assert.match(scheme.body.content,/Before teaching, check/);
+ const learnerSheet=await request('/educators/drafts/resource',{method:'POST',account:teacher,body:{lessonId:'jhs-2-ratio-percentage',format:'worksheet',audience:'learner'}});
+ const teacherSheet=await request('/educators/drafts/resource',{method:'POST',account:teacher,body:{lessonId:'jhs-2-ratio-percentage',format:'worksheet',audience:'teacher'}});
+ assert.equal(learnerSheet.status,200,JSON.stringify(learnerSheet.body));
+ assert.doesNotMatch(learnerSheet.body.content,/Teacher answer key/);
+ assert.match(teacherSheet.body.content,/Teacher answer key/);
+ const settings={subjects:[maths.id],levels:['JHS 2'],specialisation:'Mathematics',language:'English',preferences:'Worked examples',professional:'Classroom educator',calendar:'Term 1',timetable:'Monday period 2'};
+ assert.deepEqual((await request('/educators/profile',{method:'PUT',account:teacher,body:settings})).body,settings);
+ assert.deepEqual((await request('/educators/profile',{account:teacher})).body,settings);
+ const reviewer=await register('reviewer','student');
+ await db.run("UPDATE users SET role='verification_officer' WHERE id=?",reviewer.id);
+ assert.equal((await request('/educators/applications',{account:reviewer})).status,403);
+ await verify(reviewer);
+ const queue=await request('/educators/applications',{account:reviewer});
+ assert.equal(queue.body.find(entry=>entry.user_id===teacher.id).status,'pending');
+ const decision='/educators/applications/'+teacher.id;
+ assert.equal((await request(decision,{method:'PATCH',account:reviewer,body:{revision:1,method:'professional_reference',checked:true}})).status,200);
+ assert.equal((await request('/auth/me',{account:teacher})).status,401);
+ const signed=await request('/auth/login',{method:'POST',body:{email:teacher.email,password}});
+ assert.equal(signed.body.role,'teacher');
+ const verified={...signed.body,cookie:signed.cookie};
+ assert.equal((await request('/educators/access',{account:verified})).status,403);
+ await verify(verified);
+ assert.equal((await request('/educators/access',{account:verified})).body.canDemonstrate,true);
+ assert.equal((await request('/educators/applications',{account:verified})).status,403);
+ assert.deepEqual((await request('/teaching/classrooms',{account:verified})).body,[]);
+ assert.equal((await request(decision,{method:'PATCH',account:reviewer,body:{revision:2,method:'access_revoked',checked:true}})).status,200);
+ assert.equal((await request('/teaching/classrooms',{account:verified})).status,401);
+ assert.equal((await request('/auth/login',{method:'POST',body:{email:teacher.email,password}})).body.role,'teacher_applicant');
+});

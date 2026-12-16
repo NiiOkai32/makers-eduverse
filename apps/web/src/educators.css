@@ -1,0 +1,26 @@
+﻿.educator-nav,.educator-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.educator-nav{padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+.educator-welcome,.educator-cards button{display:flex;align-items:center;gap:.8rem}
+.educator-cards,.educator-fields,.educator-alignment{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.85rem}
+.educator-cards button{text-align:left;min-height:110px;margin:0;flex-wrap:wrap;padding:1rem}
+.educator-cards button:hover{border-color:var(--green)}
+.educator-cards span{flex:1 0 100%;color:var(--muted)}
+.educator-editor details form{max-width:none}
+.educator-form,.educator-editor{display:grid;gap:1rem}
+.educator-form button,.educator-status button{width:fit-content}
+.educator-editor form details,.educator-editor details{margin:0}
+.educator-editor textarea,.lab-teacher-tools textarea{display:block;width:100%;margin-top:.5rem;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:.8rem;font:inherit;line-height:1.55;resize:vertical}
+.educator-preview,.lab-teacher-tools{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:1rem;margin:1rem 0}
+.educator-alignment dt{font-weight:700}
+.educator-alignment dd{margin:0}
+.educator-print{display:none}
+.lab-presentation.projecting{background:var(--bg);color:var(--ink);font-size:1.25rem;max-height:100vh;overflow:auto;padding:1rem}
+.lab-presentation.projecting h2{font-size:1.65rem}
+.lab-presentation.projecting button,.lab-presentation.projecting input,.lab-presentation.projecting label,.lab-presentation.projecting p{font-size:1.1rem}
+.lab-presentation.projecting .lab-library-summary,.lab-presentation.projecting .lab-experiments,.lab-presentation.projecting .lab-explorer-hero{display:none}
+@media print{
+ body:has(.educator-print) *{visibility:hidden}
+ body:has(.educator-print) .educator-print,body:has(.educator-print) .educator-print *{visibility:visible}
+ .educator-print{display:block;position:absolute;inset:0 auto auto 0;background:white;color:black;width:100%;font-size:11pt}
+ .educator-print p{white-space:pre-wrap;color:black;font-size:11pt}
+}

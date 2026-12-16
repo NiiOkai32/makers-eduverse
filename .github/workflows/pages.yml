@@ -1,0 +1,45 @@
+﻿name: Build the Makers EduVerse public demonstration
+
+on:
+  push:
+    branches: [teacher-portal]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the read-only demo to an enabled Pages site
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+  publish:
+    if: github.ref == 'refs/heads/teacher-portal' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && vars.PUBLISH_PUBLIC_DEMO == 'true'))
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the read-only demo
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -187,7 +187,15 @@ export function mountProgression(app,db,service,{auth,roles,safe,safety}){
    await service.record(req.user.id,req.user.id,pack.lessonId,'diagnostic',score,pack.id);
    return score;
   });
-  res.json({score:value,lessonId:pack.lessonId,message:value>=90?'Your starting check supports moving ahead where practical evidence is not required.':'Open this lesson for a worked example and guided practice.'});
+  const state=await service.lessonState(pack.lessonId,req.user.id);
+  const foundation=lessonById.get(pack.foundationId||state.revision[0]?.id);
+  const target=lessonById.get(pack.lessonId);
+  const recommendation=value<60&&foundation
+   ?{kind:'foundation',id:foundation.id,title:foundation.title,why:'Your starting check suggests that revisiting the underlying skill will help.'}
+   :value>=90&&!state.understanding.practicalRequired&&!state.pending
+    ?{kind:'challenge',id:target.id,title:target.title,why:'Your answers show a strong starting point. Try applying the idea in a new case.'}
+    :{kind:'lesson',id:target.id,title:target.title,why:'Work through this lesson with its examples and guided practice.'};
+  res.json({score:value,lessonId:pack.lessonId,recommendation,message:value>=90?'Your starting check supports moving ahead where practical evidence is not required.':'Open this lesson for a worked example and guided practice.'});
  }));
  route('get','/guardian/:student',auth,roles('guardian'),safe(async(req,res)=>{
   const id=z.uuid().parse(req.params.student);await safety.assertGuardian(req.user,id);

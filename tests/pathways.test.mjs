@@ -108,7 +108,13 @@ test('source-backed publication retains exact codes, review provenance, and hist
  const coverage=await r('/pathways/coverage');
  assert.equal(coverage.body.nationalCoverage,null);
  assert.equal((await r('/curriculum/catalogue',null)).body.summary.verifiedPublishedIndicators,1);
+ const teaching='/teaching/curriculum',lessonId='basic-2-place-value';
+ const verification={lessonId,versionId:draft.body.id,questionId:lessonById.get(lessonId).questions[0].id,note:'The scored question checks place value using a written numeral.'};
+ assert.equal((await r(teaching,reviewer)).body.reviewedIndicators,0);
+ assert.equal((await r(teaching+'/verify',reviewer,'POST',verification)).status,201);
+ assert.equal((await r(teaching,reviewer)).body.reviewedIndicators,1);
  await f.db.run("UPDATE curriculum_candidates SET revision=revision+1 WHERE id=?",standard);
+ assert.equal((await r(teaching,reviewer)).body.reviewedIndicators,0);
  const stale=await r('/pathways/coverage');
  assert.deepEqual(stale.body.staleMappings,['basic-2-place-value']);
  assert.equal(stale.body.verifiedPublishedIndicators,0);
