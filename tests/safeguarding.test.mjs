@@ -82,6 +82,13 @@ test('independent guardian assurance, schedule, limits, and withdrawal govern ev
  await f.mfa(guardian);
  const review=(await r('/safety/verification',officer)).data;
  assert.equal((await r('/safety/verification/link/'+review.links[0].id,officer,'POST',{...evidence,relationshipVerified:true})).status,200);
+ for(const [id,owner,score,daysAgo] of [['recent-fixture',child.id,60,1],['old-fixture',child.id,100,8],['unrelated-fixture',stranger.id,100,1]]){
+  await db.run('INSERT INTO attempts VALUES(?,?,?,?,?,?)',id,owner,'fractions',score,'{}',new Date(f.now()-daysAgo*86400000).toISOString());
+ }
+ const weekly=(await r('/safety/guardian',guardian)).data.children[0].learningWeek;
+ assert.deepEqual({submissions:weekly.practiceCount,topics:weekly.topics,subjects:weekly.subjects},{submissions:1,topics:1,subjects:['Mathematics']});
+ assert.ok(weekly.revisit);
+ assert.equal((await r('/safety/guardian',stranger)).status,403);
  const consentPath='/safety/guardian/'+child.id+'/consent',controlsPath='/safety/guardian/'+child.id+'/controls';
  assert.equal((await r(consentPath,child,'POST',grant)).status,403);
  assert.equal((await r('/safety/guardian/'+stranger.id+'/consent',guardian,'POST',grant)).status,403);

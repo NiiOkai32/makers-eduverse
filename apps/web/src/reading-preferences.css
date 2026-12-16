@@ -5,3 +5,4 @@
 [data-reading-contrast=high][data-theme=dark]{--surface:#111b16;--bg:#080f0b;--ink:#fff;--muted:#dfebe2;--green:#a7f4b9;--soft:#21392a;--line:#abc7b2}
 [data-reading-contrast=high] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--green);outline-offset:3px}
 [data-reading-contrast=high][data-theme=dark] :is(.personal-review,.pathway,.lesson-page,.reading-preferences) .primary{background:#a7f4b9;color:#10251b}
+html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *::before,html[data-reduce-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

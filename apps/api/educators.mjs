@@ -90,7 +90,7 @@ function resourceDraft(lesson,options,mapping){
  return intro+'\n\n'+material[options.format]()+key;
 }
 
-export function mountEducators(app,db,progression,{auth,roles,safe,audit,subjects,enabled}){
+export function mountEducators(app,db,progression,{auth,roles,safe,audit,subjects,enabled,canExport=async()=>true}){
  if(!enabled)return;
  const route=(method,path,...handlers)=>app[method]('/api/educators'+path,...handlers);
  const educator=roles('teacher','teacher_applicant');
@@ -126,6 +126,7 @@ export function mountEducators(app,db,progression,{auth,roles,safe,audit,subject
   res.json(rows.map(view));
  }));
  route('get','/documents/:id/word',auth,educator,safe(async(req,res)=>{
+  if(!await canExport())return res.status(503).json({error:'Word export is paused.'});
   const row=await db.get("SELECT * FROM educator_documents WHERE id=? AND user_id=? AND kind<>'profile'",id.parse(req.params.id),req.user.id);
   if(!row)fail(404,'Document unavailable.');
   const document=view(row);

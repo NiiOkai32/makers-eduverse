@@ -1,0 +1,9 @@
+.workspace-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.85rem;margin:1rem 0}
+.workspace-controls label{display:grid;gap:.35rem;max-width:100%}
+.workspace-controls input[type="checkbox"]{margin-right:.35rem}
+.workspace-controls:has(input[type="checkbox"]) label:has(input[type="checkbox"]){display:block}
+.workspace-controls input:not([type="checkbox"]),.workspace-controls select{max-width:100%;min-height:44px}
+.workspace-list{display:grid;gap:.8rem;padding-left:1.2rem}
+.workspace-list small{display:block;margin-top:.25rem}
+.workspace-list p{margin:.35rem 0}
+.workspace-list li{overflow-wrap:anywhere}

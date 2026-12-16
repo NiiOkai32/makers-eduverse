@@ -20,7 +20,7 @@ export function demoLocation():{page:string;lessonId?:string}{
  try{
   if(raw.startsWith('lesson/'))return {page:'My subjects',lessonId:decodeURIComponent(raw.slice(7))};
   const page=decodeURIComponent(raw);
-  if(['Overview','Learning roadmap','My subjects','Student studio','Virtual labs','Practice & exams','How to use','Curriculum'].includes(page))return {page};
+  if(['Overview','Educational search','Learning roadmap','My subjects','Student studio','Virtual labs','Practice & exams','How to use','Curriculum'].includes(page))return {page};
  }catch{/* Links with invalid percent escapes return to the demo home. */}
  return {page:'Overview'};
 }

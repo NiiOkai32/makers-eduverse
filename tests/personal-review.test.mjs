@@ -1,6 +1,10 @@
 ﻿import {randomUUID} from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
 import {createApp} from '../apps/api/app.mjs';
 import {openStore} from '../apps/api/store.mjs';
 import {createPersonalReview,nextReview} from '../apps/api/personal-review.mjs';
@@ -57,4 +61,44 @@ test('historical misses are eligible without rewriting attempts',async t=>{
  assert.equal((await service.answer(id,{lessonId:item.lessonId,questionId:item.questionId,answer:'3/5',revision:0})).correct,false);
  assert.equal((await db.get('SELECT answers FROM attempts WHERE user_id=?',id)).answers,stored);
  assert.equal((await service.list(id)).entries[0].mistakes,2);
+});
+
+test('successful coursework schedules reinforcement without adding a false mistake',async t=>{
+ const db=await openStore(':memory:');t.after(()=>db.close());
+ const id=randomUUID(),then=Date.parse('2026-12-01T12:00:00Z');
+ const service=createPersonalReview(db,()=>then);
+ await db.run('INSERT INTO users VALUES(?,?,?,?,?,?,?)',id,'recall@example.test','synthetic','Fixture','student','JHS 1',new Date(then).toISOString());
+ const result={score:100,feedback:[{id:'f1',correct:true},{id:'f2',correct:true},{id:'f3',correct:true}]};
+ await service.recordAttempt(id,'fractions',result);
+ await service.recordAttempt(id,'fractions',result);
+ const [item]=(await service.list(id)).entries;
+ assert.equal((await service.list(id)).entries.length,1);
+ assert.equal(item.origin,'reinforcement');
+ assert.equal(item.mistakes,0);
+ assert.equal(item.dueAt,then+7*86400000);
+ assert.equal(item.due,false);
+ const matured=createPersonalReview(db,()=>item.dueAt);
+ assert.equal((await matured.list(id)).mixedOrder.length,1);
+ assert.equal((await matured.answer(id,{lessonId:'fractions',questionId:'f1',answer:'3/8',revision:item.revision})).correct,true);
+ assert.equal((await matured.list(id)).entries[0].mistakes,0);
+});
+
+test('the SQLite reinforcement migration preserves existing notebook rows across restarts',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'makers-review-'));
+ t.after(()=>rm(directory,{recursive:true,force:true}));
+ const path=join(directory,'review.sqlite');
+ const old=new DatabaseSync(path);
+ try{
+  old.exec("CREATE TABLE users(id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,name TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'student',level TEXT NOT NULL,created_at TEXT NOT NULL)");
+  old.exec(await readFile(new URL('../database/migrations/010_personal_review.sql',import.meta.url),'utf8'));
+  old.exec(`INSERT INTO users VALUES('existing','existing@example.test','synthetic','Existing','student','JHS 1','2026-12-01');
+   INSERT INTO personal_review(user_id,lesson_id,question_id,due_at,streak,mistakes,reviews,revision) VALUES('existing','fractions','f1',1234,1,3,2,5)`);
+ }finally{old.close()}
+ for(let restart=0;restart<2;restart++){
+  const db=await openStore(path);
+  try{
+   const row=await db.get('SELECT * FROM personal_review WHERE user_id=?','existing');
+   assert.deepEqual({...row},{user_id:'existing',lesson_id:'fractions',question_id:'f1',due_at:1234,streak:1,mistakes:3,reviews:2,revision:5,origin:'missed'});
+  }finally{await db.close()}
+ }
 });

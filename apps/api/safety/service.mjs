@@ -78,7 +78,16 @@ export function createSafetyService(db,{env=process.env,clock=()=>Date.now(),vau
    return {...a,title:lesson?.title||a.lesson_id,subject:lesson?.subject||'Other learning'};
   });if(academicOnly)return {student:u,attempts};
   const p=await db.get('SELECT * FROM safety_profiles WHERE user_id=?',studentId),usage=await db.all('SELECT day,active_seconds,questions,subjects FROM safety_usage WHERE user_id=? ORDER BY day DESC LIMIT 7',studentId);
-  return {student:u,mode:safetyMode(p,clock()),assurance:p?{status:p.assurance,ageBand:p.age_band,assuredLevel:p.assured_level,expiresAt:p.assured_until,revision:p.revision}:null,attempts,usage:usage.map(r=>({...r,subjects:JSON.parse(r.subjects)}))};
+  const now=clock();
+  const recent=attempts.filter(attempt=>{
+   const time=Date.parse(attempt.created_at);
+   return time>=now-7*86400000&&time<=now;
+  });
+  const latest=new Map();
+  for(const item of recent)if(!latest.has(item.lesson_id))latest.set(item.lesson_id,item);
+  const revisit=[...latest.values()].filter(item=>item.score<80).sort((a,b)=>a.score-b.score)[0];
+  const learningWeek={practiceCount:recent.length,topics:latest.size,subjects:[...new Set(recent.map(item=>item.subject))],revisit:revisit?.title??null,capped:recent.length===100};
+  return {student:u,mode:safetyMode(p,now),assurance:p?{status:p.assurance,ageBand:p.age_band,assuredLevel:p.assured_level,expiresAt:p.assured_until,revision:p.revision}:null,attempts,learningWeek,usage:usage.map(r=>({...r,subjects:JSON.parse(r.subjects)}))};
  };
  const watch=(user,controller,provider)=>{let running=false;const set=active.get(user.id)||new Set();set.add(controller);active.set(user.id,set);const timer=setInterval(async()=>{if(running)return;running=true;try{if(!(await evaluate(user,{provider})).allowed)controller.abort()}catch{controller.abort()}finally{running=false}},1000);timer.unref();return()=>{clearInterval(timer);set.delete(controller);if(!set.size&&active.get(user.id)===set)active.delete(user.id)}};
  const purge=async actor=>{const config=await settings(),now=clock();return db.transaction(async tx=>{

@@ -11,9 +11,9 @@ import LessonMedia from './LessonMedia';
 import DeepPractice from './DeepPractice';
 import './lessons.css';
 type Result={score:number;correct:number;total:number;feedback:{correct:boolean;answer:string;explanation:string}[]};
-type Props={onAssignActivity?:()=>void;teacherPresentation?:boolean;initialTab?:'Go deeper';lesson:Lesson;user:{id:string}|null;onAuth:()=>void;onBack:()=>void;onComplete:()=>Promise<void>;onAsk?:()=>void;onSaveHighlight?:()=>void;onOpenRelated?:(id:string)=>void;request:(path:string,method?:string,data?:unknown)=>Promise<any>};
+type Props={onAssignActivity?:()=>void;teacherPresentation?:boolean;initialTab?:'Go deeper'|'Practice';lesson:Lesson;user:{id:string}|null;onAuth:()=>void;onBack:()=>void;onComplete:()=>Promise<void>;onAsk?:()=>void;onSaveHighlight?:()=>void;onOpenRelated?:(id:string)=>void;request:(path:string,method?:string,data?:unknown)=>Promise<any>};
 export default function LessonView({lesson:l,user,onAuth,onBack,onComplete,request,onAsk,onOpenRelated,onSaveHighlight,initialTab,teacherPresentation=false,onAssignActivity}:Props){
- const [tab,T]=useState(initialTab&&l.studyGuide?initialTab:'Explore'),[answers,A]=useState<Record<string,string>>({}),[result,R]=useState<Result|null>(null),[error,E]=useState(''),[busy,B]=useState(false),[draft,D]=useState(''),[labReset,setLabReset]=useState(0);
+ const [tab,T]=useState(initialTab==='Go deeper'&&!l.studyGuide?'Explore':initialTab??'Explore'),[answers,A]=useState<Record<string,string>>({}),[result,R]=useState<Result|null>(null),[error,E]=useState(''),[busy,B]=useState(false),[draft,D]=useState(''),[labReset,setLabReset]=useState(0);
  const samples=l.workedExamples||[];
  const tabs=l.studyGuide?['Explore','Audio & visual','Worked example','Go deeper','Practice']:['Explore','Audio & visual','Worked example','Practice'];
  const activity=l.subjectActivity?<SubjectActivity id={l.subjectActivity}/>:l.type==='primary'&&l.activity?<PrimaryActivity activity={l.activity}/>:l.type!=='study'?<Simulation type={l.type}/>:null;

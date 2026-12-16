@@ -74,6 +74,9 @@ try{
  await page.getByRole('button',{name:'Verify authenticator',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Your family learning summaries'})).toBeVisible();
  await expect(page.getByRole('heading',{name:/Synthetic learner/})).toBeVisible();
+ const week=page.getByRole('region',{name:'Family learning over the last seven days'});
+ await expect(week.getByRole('heading',{name:'Learning over the last seven days'})).toBeVisible();
+ await expect(week.getByText(/Home activity/)).toBeVisible();
  await page.getByLabel('Daily AI minutes').fill('15');
  await page.getByRole('button',{name:'Save learning limits'}).click();
  await expect(page.getByRole('status').filter({hasText:'stricter'})).toBeVisible();

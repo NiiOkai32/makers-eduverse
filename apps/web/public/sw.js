@@ -17,7 +17,7 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET'||url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
  const path=url.pathname.slice(ROOT.pathname.length);
  const api=path.startsWith('api/');
- const publicApi=['api/subjects','api/lessons','api/studio/catalogue'].includes(path)||/^api\/lessons\/[-a-z0-9]+$/i.test(path);
+ const publicApi=['api/subjects','api/lessons','api/studio/catalogue','api/search/catalogue'].includes(path)||/^api\/lessons\/[-a-z0-9]+$/i.test(path);
  const publicData=/^public-data\/(?:index|\d+)\.json$/.test(path);
  const shell=request.mode==='navigate'||path.startsWith('assets/')||['icon.svg','manifest.webmanifest'].includes(path);
  if((api&&!publicApi)||(!shell&&!publicApi&&!publicData))return;

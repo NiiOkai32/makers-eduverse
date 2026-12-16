@@ -109,6 +109,16 @@ export function mountTeaching(app,db,progression,{auth,roles,safe,safety,enabled
  route('get','/classrooms',auth,teacher,safe(async(req,res)=>{
   res.json(await db.all('SELECT id,name FROM safety_classrooms WHERE teacher_id=? ORDER BY name',req.user.id));
  }));
+ route('get','/classrooms/overview',auth,teacher,safe(async(req,res)=>{
+  const actor=req.user.id;
+  const today=new Date(now()).toISOString().slice(0,10);
+  const [groups,assignments,upcoming]=await Promise.all([
+   db.get('SELECT COUNT(*) AS total FROM safety_classrooms WHERE teacher_id=?',actor),
+   db.get('SELECT COUNT(*) AS total FROM safety_assignments a JOIN safety_classrooms c ON c.id=a.classroom_id WHERE c.teacher_id=?',actor),
+   db.all('SELECT a.id,a.title,a.due_date FROM safety_assignments a JOIN safety_classrooms c ON c.id=a.classroom_id WHERE c.teacher_id=? AND a.due_date>=? ORDER BY a.due_date,a.id LIMIT 4',actor,today)
+  ]);
+  res.json({groups:Number(groups.total),assignmentCount:Number(assignments.total),upcoming});
+ }));
  route('get','/classrooms/:room',auth,teacher,safe(async(req,res)=>{
   const room=await assignedRoom(req);
   const [roster,assignments]=await Promise.all([

@@ -1,0 +1,28 @@
+.stage-learning{margin:0 0 1.2rem}
+.stage-picker{border:0;padding:0;display:flex;flex-wrap:wrap;gap:.55rem}
+.stage-picker legend{font-weight:700;margin-bottom:.65rem}
+.stage-learning-intro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.85rem;margin-top:1.2rem}
+.stage-learning-links{display:flex;flex-wrap:wrap;gap:.55rem}
+.stage-picker button,.stage-learning-links button{min-height:44px}
+[data-learning-view="lower-primary"] .stage-picker button,[data-learning-view="lower-primary"] .stage-learning-links button{min-height:52px;font-size:1.05rem}
+[data-learning-view="lower-primary"] .lesson-page button,[data-learning-view="lower-primary"] .nav-item{min-height:44px}
+.exam-workspace fieldset{border:1px solid var(--line);border-radius:.55rem;margin:1rem 0;padding:.75rem}
+.exam-workspace legend{font-weight:700;padding:.2rem}
+.exam-workspace label{display:block;padding:.45rem 0}
+.exam-workspace label input[type="radio"]{margin-right:.6rem}
+.exam-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:.8rem 0}
+.exam-selection{display:flex;flex-wrap:wrap;gap:.65rem;align-items:end}
+.exam-evidence{display:grid;gap:.6rem;padding-left:1.2rem}
+.instruments-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.25rem;margin-top:1rem}
+.instruments-grid label{display:block;margin:.55rem 0}
+.angle-scale{position:relative;margin:.75rem 0;aspect-ratio:16/9;max-width:20rem;background:var(--surface);border:1px solid var(--line);border-radius:.5rem}
+.angle-scale span{position:absolute;transform:translate(-50%,-50%);font-size:.72rem}
+.angle-scale i{position:absolute;left:50%;top:90%;width:44%;height:2px;background:currentColor;transform-origin:left center}
+.angle-scale .moving-ray{height:3px;background:var(--green,#40775c)}
+@media print {
+ body:has(.exam-print-ready) *{visibility:hidden}
+ body:has(.exam-print-ready) .exam-print-ready,body:has(.exam-print-ready) .exam-print-ready *{visibility:visible}
+ .exam-print-ready{position:absolute;top:0;left:0;width:100%;background:#fff;color:#111}
+ .exam-print-ready fieldset{break-inside:avoid}
+ .exam-print-ready .exam-actions,.exam-print-ready input{display:none}
+}

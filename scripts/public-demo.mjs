@@ -47,7 +47,7 @@ try{
    await writeFile(resolve(out,file),JSON.stringify(data));
   };
   for(const [path,data] of Object.entries(catalogue))await add(path,data);
-  for(const path of ['/lessons?summary=true','/labs/coverage','/curriculum','/curriculum/catalogue','/pathways/coverage','/studio/catalogue']){
+  for(const path of ['/lessons?summary=true','/labs/coverage','/curriculum','/curriculum/catalogue','/pathways/coverage','/studio/catalogue','/search/catalogue']){
    await add(path,await publicGet(path));
   }
   const documents=JSON.parse(await readFile('curriculum/manifests/acquisition-summary.json','utf8')).documents||[];

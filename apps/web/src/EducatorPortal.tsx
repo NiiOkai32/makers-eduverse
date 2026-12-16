@@ -4,6 +4,7 @@ import {BookOpen, CalendarDays, ClipboardList, FlaskConical, FolderOpen, Graduat
 import type {LessonSummary} from './lessonTypes';
 import type {Request} from './Roadmap';
 import {downloadFile} from './files';
+import ClassroomTools from './ClassroomTools';
 import './educators.css';
 
 type User={id:string;name:string;role:string;level:string};
@@ -13,7 +14,7 @@ type Document={id?:string;kind:Kind;title:string;content:string;lessonId:string|
 type Mapping={indicatorCode:string;definition:string;standardCode:string;strand:string;subStrand:string;cohort:string;frameworkEdition:string;sourceURL:string;sourceTitle:string;page:number;exemplar?:string};
 type TeachingProfile={subjects:string[];levels:string[];specialisation:string;language:string;preferences:string;professional:string;calendar:string;timetable:string};
 
-const tabs=['Overview','Curriculum explorer','Lesson planner','Scheme of learning','Teaching resources','Teaching profile'] as const;
+const tabs=['Overview','Curriculum explorer','Lesson planner','Scheme of learning','Teaching resources','Classroom tools','Teaching profile'] as const;
 type Tab=typeof tabs[number];
 const kindFor={'Lesson planner':'plan','Scheme of learning':'scheme','Teaching resources':'resource'} as const;
 const years=['Basic 1','Basic 2','Basic 3','Basic 4','Basic 5','Basic 6','JHS 1','JHS 2','JHS 3','SHS 1','SHS 2','SHS 3'];
@@ -69,8 +70,8 @@ function Explorer({lessons,request,openLesson,beginPlan}:{lessons:LessonSummary[
  </section>;
 }
 
-function DocumentEditor({kind,lessons,level,subject,request,documents,initialLesson,onSaved}:{kind:'plan'|'scheme'|'resource';lessons:LessonSummary[];level:string;subject:string;request:Request;documents:Document[];initialLesson:string;onSaved:(item:Document)=>void}){
- const [doc,edit]=useState<Document>(()=>({...empty(kind),lessonId:initialLesson||null}));
+function DocumentEditor({kind,lessons,level,subject,request,documents,initialLesson,initialDocument,onSaved}:{initialDocument?:Document;kind:'plan'|'scheme'|'resource';lessons:LessonSummary[];level:string;subject:string;request:Request;documents:Document[];initialLesson:string;onSaved:(item:Document)=>void}){
+ const [doc,edit]=useState<Document>(()=>initialDocument??({...empty(kind),lessonId:initialLesson||null}));
  const [busy,working]=useState(false),[message,notice]=useState(''),[error,fail]=useState(''),[showPrint,setPrint]=useState(false);
  const [topic,pick]=useState(initialLesson);
  useEffect(()=>{const cleanup=()=>setPrint(false);window.addEventListener('afterprint',cleanup);return()=>window.removeEventListener('afterprint',cleanup)},[]);
@@ -191,16 +192,17 @@ export function EducatorReview({user,request,navigate}:{user:User;request:Reques
  </section>;
 }
 
-export default function EducatorPortal({user,request,lessons,subjects,navigate,openLesson}:{user:User;request:Request;lessons:LessonSummary[];subjects:Subject[];navigate:(page:string)=>void;openLesson:(id:string)=>void}){
- const [tab,setTab]=useState<Tab>('Overview'),[level,setLevel]=useState(user.level),[subject,setSubject]=useState(''),[topic,setTopic]=useState(''),[changed,update]=useState<Document[]>([]);
+export default function EducatorPortal({user,request,lessons,subjects,navigate,openLesson,initialDocumentId,initialDocumentKind,initialTab='Overview'}:{initialDocumentId?:string;initialDocumentKind?:string;initialTab?:Tab;user:User;request:Request;lessons:LessonSummary[];subjects:Subject[];navigate:(page:string)=>void;openLesson:(id:string)=>void}){
+ const [tab,setTab]=useState<Tab>(initialDocumentKind==='scheme'?'Scheme of learning':initialDocumentKind==='resource'?'Teaching resources':initialDocumentId?'Lesson planner':initialTab),[level,setLevel]=useState(user.level),[subject,setSubject]=useState(''),[topic,setTopic]=useState(''),[changed,update]=useState<Document[]>([]);
  const {data,error}=useLoad<Document[]>('/educators/documents',request);
  const documents=[...changed,...(data||[]).filter(item=>!changed.some(saved=>item.id===saved.id))];
+ const searchDocument=documents.find(item=>item.id===initialDocumentId);
  const visible=lessons.filter(lesson=>lesson.level===level&&(!subject||subjects.find(item=>item.id===subject)?.lessonIds.includes(lesson.id)));
  const planning=tab==='Lesson planner'||tab==='Scheme of learning'||tab==='Teaching resources';
  return <div className="educator-portal">
   <nav className="educator-nav" aria-label="Educator workspace">{tabs.map(item=><button key={item} className={item===tab?'primary':'secondary'} aria-current={item===tab?'page':undefined} onClick={()=>{setTopic('');setTab(item)}}>{item}</button>)}</nav>
   {tab==='Overview'&&<>
-   <section className="panel educator-welcome"><GraduationCap aria-hidden="true"/><div><h2>Welcome, {user.name}</h2><p>Prepare lessons, explore curriculum and teach with the shared Makers EduVerse catalogue.</p></div></section>
+   <section className="panel educator-welcome"><GraduationCap aria-hidden="true"/><div><h2>Welcome, {user.name}</h2><p>Prepare lessons, explore curriculum and teach with the shared Makers EduVerse catalogue.</p><button className="primary" onClick={()=>setTab('Lesson planner')}>Open lesson planner</button></div></section>
    <div className="educator-cards">
     <button className="panel" onClick={()=>setTab('Lesson planner')}><ClipboardList aria-hidden="true"/><strong>Lesson plans</strong><span>{documents.filter(d=>d.kind==='plan').length} saved</span></button>
     <button className="panel" onClick={()=>setTab('Scheme of learning')}><CalendarDays aria-hidden="true"/><strong>Schemes of learning</strong><span>{documents.filter(d=>d.kind==='scheme').length} saved</span></button>
@@ -213,8 +215,9 @@ export default function EducatorPortal({user,request,lessons,subjects,navigate,o
   </>}
   {error&&<p className="error" role="alert">{error}</p>}
   {tab==='Teaching profile'&&<ProfileForm subjects={subjects} request={request}/>}
+  {tab==='Classroom tools'&&<ClassroomTools request={request} lessons={lessons}/>}
   {(planning||tab==='Curriculum explorer')&&<Filters level={level} setLevel={setLevel} subject={subject} setSubject={setSubject} subjects={subjects}/>}
   {tab==='Curriculum explorer'&&<Explorer lessons={visible} request={request} openLesson={openLesson} beginPlan={id=>{setTopic(id);setTab('Lesson planner')}}/>}
-  {planning&&<DocumentEditor key={tab+':'+topic} kind={kindFor[tab]} lessons={visible} level={level} subject={subject} request={request} documents={documents} initialLesson={topic} onSaved={item=>update(existing=>[item,...existing.filter(doc=>doc.id!==item.id)])}/>}
+  {planning&&<DocumentEditor key={tab+':'+topic+':'+(searchDocument?.id||'')} initialDocument={searchDocument&&(searchDocument.kind===kindFor[tab]||tab==='Lesson planner'&&searchDocument.kind==='template')?searchDocument:undefined} kind={kindFor[tab]} lessons={visible} level={level} subject={subject} request={request} documents={documents} initialLesson={topic} onSaved={item=>update(existing=>[item,...existing.filter(doc=>doc.id!==item.id)])}/>}
  </div>;
 }

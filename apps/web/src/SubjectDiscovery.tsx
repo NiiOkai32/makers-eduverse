@@ -21,9 +21,9 @@ export function readPreferences(userId:string):Preferences{
  return emptyPreferences;
 }
 
-export function SubjectPreferences({subjects,level,value,onChange}:{subjects:Subject[];level:string;value:Preferences;onChange:(v:Preferences)=>void}){
+export function SubjectPreferences({subjects,level,value,onChange,synced=false}:{synced?:boolean;subjects:Subject[];level:string;value:Preferences;onChange:(v:Preferences)=>void}){
  return <details className="subject-preferences"><summary>Choose learning subjects (optional)</summary>
-  <p>Choices apply on this device. You can still browse other subjects. Your school confirms its offered subjects and combinations.</p>
+  <p>{synced?'Save your choices to use them across your devices.':'Choices apply on this device.'} You can still browse other subjects. Your school confirms its offered subjects and combinations.</p>
   {level.startsWith('SHS ')&&<label>Programme of interest<select value={value.programme} onChange={e=>onChange({...value,programme:e.target.value})}><option value="">Any programme</option>{programmeNames.map(programme=><option key={programme}>{programme}</option>)}</select></label>}
   <div className="subject-filters">{subjects.filter(s=>s.levels.includes(level)).map(subject=><div key={subject.id}>
    <label><input type="checkbox" checked={value.subjects.includes(subject.id)}

@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {Compass,BookOpen,Pencil,Rocket} from 'lucide-react';
 import {levels} from '../../../packages/learning/levels.mjs';
@@ -32,11 +32,18 @@ function Alignment({link}:{link:Link}){
  return <aside className="studio-alignment">{link.alignmentStatus}{link.mapping&&<> <a href={link.mapping.sourceURL+'#page='+link.mapping.page} target="_blank" rel="noreferrer">{link.mapping.indicatorCode}, page {link.mapping.page}</a> · {link.mapping.cohort}</>}</aside>;
 }
 
-export default function StudentStudio({request,lessons,open,user,online,onSignIn,onRoadmap,startingLesson,initialTab}:{request:Request;lessons:LessonSummary[];open:(lesson:LessonSummary)=>void;user:{id:string;level:string;role:string}|null;online:boolean;onSignIn:()=>void;onRoadmap:()=>void;startingLesson?:string;initialTab?:string}){
+export default function StudentStudio({request,lessons,open,user,online,onSignIn,onRoadmap,startingLesson,initialTab,initialEntry}:{initialEntry?:string;request:Request;lessons:LessonSummary[];open:(lesson:LessonSummary)=>void;user:{id:string;level:string;role:string}|null;online:boolean;onSignIn:()=>void;onRoadmap:()=>void;startingLesson?:string;initialTab?:string}){
  const [catalogue,C]=useState<Catalogue|null>(null),[workspace,W]=useState<Workspace|null>(null),[profile,P]=useState<Profile|null>(null),[error,E]=useState(''),[notice,N]=useState('');
  const [tab,T]=useState(startingLesson?'Workspace':initialTab||'Activities'),[current,A]=useState<Activity|null>(null),[edit,D]=useState<Entry|null>(startingLesson?fresh('highlight',startingLesson):null);
  const [query,Q]=useState(''),[year,Y]=useState('all'),[busy,B]=useState(false);
  const learner=user?.role==='student';
+ const openedSearchEntry=useRef(false);
+ useEffect(()=>{
+  if(!initialEntry||!workspace||openedSearchEntry.current)return;
+  openedSearchEntry.current=true;
+  const item=workspace.entries.find(entry=>entry.id===initialEntry);
+  if(item)D(item);
+ },[initialEntry,workspace]);
  const load=()=>request('/studio/workspace').then(W);
  useEffect(()=>{
   let live=true;

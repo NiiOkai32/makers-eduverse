@@ -40,6 +40,13 @@ test('teaching workflow scopes classroom data and preserves reviewed writing rev
  const lesson=lessonById.get('fractions'),fields={lessonId:lesson.id,dueDate:'2027-01-30'};
  const task=await request(base,teacher,'POST',{...fields,title:'Fraction quiz',kind:'lesson'});
  assert.equal(task.status,201,JSON.stringify(task.body));
+ const overview='/teaching/classrooms/overview';
+ const summary=await request(overview,teacher);
+ assert.equal(summary.status,200);
+ assert.equal(summary.body.groups,1);
+ assert.equal(summary.body.assignmentCount,1);
+ assert.deepEqual((await request(overview,other)).body,{groups:0,assignmentCount:0,upcoming:[]});
+ assert.equal((await request(overview,learner)).status,403);
  assert.deepEqual((await request('/teaching/assignments',outside)).body,[]);
  const question=lesson.questions[0],wrong=question.options.find(option=>option!==question.answer);
  const answers=Object.fromEntries(lesson.questions.map(q=>[q.id,q.id===question.id?wrong:q.answer]));
