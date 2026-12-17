@@ -48,14 +48,14 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  // Only the designated service may use this Render-provided origin.
  // Never infer a trusted origin from request headers.
  const renderOrigin='https://makers-eduverse.onrender.com';
- const trustedOrigin=process.env.RENDER_EXTERNAL_URL===renderOrigin
+ const trustedOrigin=()=>process.env.RENDER_EXTERNAL_URL===renderOrigin
   ?renderOrigin
   :(process.env.APP_ORIGIN||'http://127.0.0.1:5173');
  app.use('/api',(req,res,next)=>{
   res.set('Cache-Control','no-store');
   if(!['GET','HEAD','OPTIONS'].includes(req.method)){
    const origin=req.get('origin');
-   if(origin&&origin!==trustedOrigin)return res.status(403).json({error:'Untrusted request origin.'});
+   if(origin&&origin!==trustedOrigin())return res.status(403).json({error:'Untrusted request origin.'});
    if(req.get('x-eduverse-client')!=='web')return res.status(403).json({error:'Missing request protection header.'});
   }
   next();
@@ -76,7 +76,17 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  const session=async(res,u)=>{const token=randomBytes(32).toString('hex');await db.run('DELETE FROM sessions WHERE expires_at<?',Date.now());await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)',hashToken(token),u.id,Date.now()+7*86400000);res.cookie('me_session',token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',maxAge:7*86400000,path:'/'});};
  const authLimit=rateLimit({windowMs:15*60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false});
  app.get('/api/health',safe(async(req,res)=>res.json({name:'Makers EduVerse',status:'ok',payments:false,ai:tutor.status().available&&await operations.flag('ai_tutor')})));
- app.get('/api/auth/registration',(req,res)=>res.json({teacherDemo:teacherDemo?.active()===true,pilotInvitations:!!pilotInvitations,open:!!pilotInvitations||teacherDemo?.active()===true||(!teacherDemo&&process.env.NODE_ENV!=='production'),accountTypes:pilotInvitations?pilotAccountTypes:teachingEnabled&&!teacherDemo?['student','teacher','guardian']:['student']}));
+ const studentSignup=()=>!teacherDemo&&process.env.ALLOW_REGISTRATION==='true';
+ app.get('/api/auth/registration',(req,res)=>{
+  const publicStudents=studentSignup();
+  const development=process.env.NODE_ENV!=='production'&&!teacherDemo&&!pilotInvitations;
+  const accountTypes=pilotInvitations
+   ?(publicStudents?['student',...pilotAccountTypes]:pilotAccountTypes)
+   :development&&teachingEnabled?['student','teacher','guardian']:['student'];
+  res.json({teacherDemo:teacherDemo?.active()===true,pilotInvitations:!!pilotInvitations,
+   publicStudents,primaryClosed:process.env.NODE_ENV==='production',
+   open:publicStudents||!!pilotInvitations||teacherDemo?.active()===true||development,accountTypes});
+ });
  if(pilotInvitations)app.post('/api/admin/pilot-invitations',auth,roles('platform_admin'),safe(async(req,res)=>{
   const input=pilotInvitationInput.parse(req.body);
   const invitation=pilotInvitations.issue(input);
@@ -92,12 +102,14 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
    if(req.body?.adultConsent!==true)return res.status(400).json({error:'Confirm that you are an adult educator testing with sample data.'});
   }else if(teacherDemo){
    return res.status(403).json({error:'The teacher demo invitation has expired.'});
-  }else if(production&&!pilotInvitations){
+  }else if(production&&!pilotInvitations&&!studentSignup()){
    return res.status(503).json({error:'Registration is closed. The pilot organiser can arrange access for eligible adults.'});
   }
   const data=registration.parse(req.body);
-  const invitation=pilotInvitations?.verify(req.body?.inviteCode,data);
-  if(pilotInvitations&&!invitation)return res.status(403).json({error:'Use a valid invitation for this email address and account type.'});
+  const directStudent=studentSignup()&&data.accountType==='student';
+  const invitation=directStudent?null:pilotInvitations?.verify(req.body?.inviteCode,data);
+  if(!directStudent&&!demo&&(production||pilotInvitations)&&!invitation)
+   return res.status(403).json({error:'Use a valid invitation for this email address and account type.'});
   if(data.accountType!=='student'&&(!teachingEnabled||teacherDemo))return res.status(403).json({error:'This account type is currently unavailable.'});
   if(!demo&&production&&data.accountType==='student'&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});
   const salt=randomBytes(16).toString('hex');
