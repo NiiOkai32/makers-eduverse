@@ -76,15 +76,18 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  const session=async(res,u)=>{const token=randomBytes(32).toString('hex');await db.run('DELETE FROM sessions WHERE expires_at<?',Date.now());await db.run('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)',hashToken(token),u.id,Date.now()+7*86400000);res.cookie('me_session',token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',maxAge:7*86400000,path:'/'});};
  const authLimit=rateLimit({windowMs:15*60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false});
  app.get('/api/health',safe(async(req,res)=>res.json({name:'Makers EduVerse',status:'ok',payments:false,ai:tutor.status().available&&await operations.flag('ai_tutor')})));
- const studentSignup=()=>!teacherDemo&&process.env.ALLOW_REGISTRATION==='true';
+ const publicSignup=()=>!teacherDemo&&process.env.ALLOW_REGISTRATION==='true';
+ // Adult applications can be submitted while classroom tools are paused.
+ // A configured invitation pilot always takes precedence for adults.
+ const publicApplications=()=>publicSignup()&&!pilotInvitations;
  app.get('/api/auth/registration',(req,res)=>{
-  const publicStudents=studentSignup();
+  const publicStudents=publicSignup();
   const development=process.env.NODE_ENV!=='production'&&!teacherDemo&&!pilotInvitations;
   const accountTypes=pilotInvitations
    ?(publicStudents?['student',...pilotAccountTypes]:pilotAccountTypes)
-   :development&&teachingEnabled?['student','teacher','guardian']:['student'];
+   :publicApplications()||(development&&teachingEnabled)?['student',...pilotAccountTypes]:['student'];
   res.json({teacherDemo:teacherDemo?.active()===true,pilotInvitations:!!pilotInvitations,
-   publicStudents,primaryClosed:process.env.NODE_ENV==='production',
+   publicStudents,publicApplications:publicApplications(),primaryClosed:process.env.NODE_ENV==='production',
    open:publicStudents||!!pilotInvitations||teacherDemo?.active()===true||development,accountTypes});
  });
  if(pilotInvitations)app.post('/api/admin/pilot-invitations',auth,roles('platform_admin'),safe(async(req,res)=>{
@@ -102,15 +105,16 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
    if(req.body?.adultConsent!==true)return res.status(400).json({error:'Confirm that you are an adult educator testing with sample data.'});
   }else if(teacherDemo){
    return res.status(403).json({error:'The teacher demo invitation has expired.'});
-  }else if(production&&!pilotInvitations&&!studentSignup()){
+  }else if(production&&!pilotInvitations&&!publicSignup()){
    return res.status(503).json({error:'Registration is closed. The pilot organiser can arrange access for eligible adults.'});
   }
   const data=registration.parse(req.body);
-  const directStudent=studentSignup()&&data.accountType==='student';
-  const invitation=directStudent?null:pilotInvitations?.verify(req.body?.inviteCode,data);
-  if(!directStudent&&!demo&&(production||pilotInvitations)&&!invitation)
+  const adultApplication=data.accountType!=='student';
+  const direct=adultApplication?publicApplications():publicSignup();
+  const invitation=direct?null:pilotInvitations?.verify(req.body?.inviteCode,data);
+  if(!direct&&!demo&&(production||pilotInvitations)&&!invitation)
    return res.status(403).json({error:'Use a valid invitation for this email address and account type.'});
-  if(data.accountType!=='student'&&(!teachingEnabled||teacherDemo))return res.status(403).json({error:'This account type is currently unavailable.'});
+  if(adultApplication&&!direct&&(!teachingEnabled||teacherDemo))return res.status(403).json({error:'This account type is currently unavailable.'});
   if(!demo&&production&&data.accountType==='student'&&data.level.startsWith('Basic '))return res.status(503).json({error:'Primary registration requires a verified guardian workflow, which is not configured.'});
   const salt=randomBytes(16).toString('hex');
   const derived=await scrypt(data.password,salt,64);
