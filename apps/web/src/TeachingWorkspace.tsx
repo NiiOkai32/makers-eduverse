@@ -54,7 +54,9 @@ function Setup({request}:{request:Request}){
  if(!data)return <Loading error={error}/>;
  return <section className="panel">
   <h2>Classroom setup</h2>
-  <p>Use approved staff and learner accounts to set up a classroom.</p>
+  <p>Choose a verified teacher and the learners approved for this classroom.</p>
+  {!data.teachers.length&&<p role="status">No verified teachers yet. Review teacher applications in Administration before creating a classroom.</p>}
+  {!data.students.length&&<p role="status">No student accounts are available for enrolment yet.</p>}
   <form className="teaching-form" onSubmit={e=>{
    const f=formData(e);
    void action.run(()=>request('/teaching/classrooms','POST',{name:f.get('name'),school:f.get('school'),teacherId:f.get('teacher'),studentIds:f.getAll('students')}),'Classroom created.');

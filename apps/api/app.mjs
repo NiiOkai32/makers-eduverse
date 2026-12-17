@@ -227,12 +227,19 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  }
  mountSafetyRoutes(app,db,safety,{auth,safe,roles,tutor});
  mountProgression(app,db,progression,{auth,roles,safe,safety});
- mountTeaching(app,db,progression,{auth,roles,safe,safety,enabled:teachingEnabled,classroomEnabled:teachingEnabled&&process.env.NODE_ENV!=='production'&&!process.env.DATABASE_URL});
+ const managed=process.env.NODE_ENV==='production'||!!process.env.DATABASE_URL;
+ const classroomSetting=process.env.CLASSROOM_MANAGEMENT_ENABLED;
+ const pilotService=process.env.RENDER_EXTERNAL_URL==='https://makers-eduverse.onrender.com';
+ const classroomEnabled=teachingEnabled&&!teacherDemo&&safety.vault.available&&
+  (managed
+   ?!!process.env.DATABASE_URL&&(classroomSetting==='true'||(classroomSetting===undefined&&pilotService))
+   :classroomSetting!=='false');
+ mountTeaching(app,db,progression,{auth,roles,safe,safety,enabled:teachingEnabled,classroomEnabled});
  mountContentOperations(app,db,operations,{auth,roles,safe,audit});
  mountEducators(app,db,progression,{auth,roles,safe,audit,subjects,enabled:teachingEnabled,canExport:()=>operations.flag('educator_word_export')});
  mountPersonalReview(app,personalReview,{auth,safe});
  mountExamPractice(app,{auth,roles,safe});
- mountAcademicWorkspace(app,db,progression,{auth,roles,safe,safety,audit,subjects,classroomEnabled:teachingEnabled&&process.env.NODE_ENV!=='production'&&!process.env.DATABASE_URL});
+ mountAcademicWorkspace(app,db,progression,{auth,roles,safe,safety,audit,subjects,classroomEnabled});
  mountEducationalSearch(app,db,progression,{auth,safe,subjects});
  mountStudio(app,db,progression,{auth,safe,roles});
  app.post('/api/tutor',auth,tutorLimit,safe(async(req,res)=>{
