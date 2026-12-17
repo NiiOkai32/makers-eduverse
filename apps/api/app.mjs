@@ -45,7 +45,21 @@ export function createApp(db,{tutor=createTutorService(),safety=createSafetyServ
  const operations=createContentOperations(db,operationsEnabled);
  const app=express();app.disable('x-powered-by');app.use(helmet({contentSecurityPolicy:{directives:{'script-src':["'self'"],'style-src':["'self'","'unsafe-inline'"],'connect-src':["'self'"],'img-src':["'self'",'data:']}}}));app.use(express.json({limit:'32kb'}));
  app.use('/api',rateLimit({windowMs:60_000,limit:180,standardHeaders:'draft-8',legacyHeaders:false}));
- app.use('/api',(req,res,next)=>{res.set('Cache-Control','no-store');if(!['GET','HEAD','OPTIONS'].includes(req.method)){const origin=req.get('origin');if(origin&&origin!==(process.env.APP_ORIGIN||'http://127.0.0.1:5173'))return res.status(403).json({error:'Untrusted request origin.'});if(req.get('x-eduverse-client')!=='web')return res.status(403).json({error:'Missing request protection header.'});}next()});
+ // Only the designated service may use this Render-provided origin.
+ // Never infer a trusted origin from request headers.
+ const renderOrigin='https://makers-eduverse.onrender.com';
+ const trustedOrigin=process.env.RENDER_EXTERNAL_URL===renderOrigin
+  ?renderOrigin
+  :(process.env.APP_ORIGIN||'http://127.0.0.1:5173');
+ app.use('/api',(req,res,next)=>{
+  res.set('Cache-Control','no-store');
+  if(!['GET','HEAD','OPTIONS'].includes(req.method)){
+   const origin=req.get('origin');
+   if(origin&&origin!==trustedOrigin)return res.status(403).json({error:'Untrusted request origin.'});
+   if(req.get('x-eduverse-client')!=='web')return res.status(403).json({error:'Missing request protection header.'});
+  }
+  next();
+ });
  const auth=safe(async(req,res,next)=>{
   const raw=req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('me_session='))?.slice(11);req.sessionHash=raw&&hashToken(raw);
   const session=raw&&await db.get('SELECT user_id FROM sessions WHERE token=? AND expires_at>?',req.sessionHash,Date.now());if(!session)return res.status(401).json({error:'Please sign in to continue.'});
