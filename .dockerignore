@@ -9,3 +9,25 @@ dist
 dist-pages
 
 curriculum/extracted
+playwright-report
+coverage
+supabase/functions/read-catalogue/snapshot.generated.ts
+**/*.log
+**/*.tmp
+**/*.bak
+**/*.zip
+**/*.tar.gz
+**/*.b64
+**/*.sqlite
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/*.dump
+**/*.dpapi
+**/*.env
+**/.env.*
+**/.vite
+**/.vite-temp
+**/*.tsbuildinfo
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini

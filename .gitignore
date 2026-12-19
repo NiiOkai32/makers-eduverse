@@ -4,6 +4,7 @@ data/
 .env
 .env.*
 !.env.example
+/.env.render
 curriculum/sources/
 test-results/
 playwright-report/
@@ -13,3 +14,26 @@ playwright-report/
 curriculum/extracted/
 dist-pages/
 supabase/functions/read-catalogue/snapshot.generated.ts
+
+# Local test, tool and deployment output
+coverage/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+*.tmp
+*.bak
+*.zip
+*.tar.gz
+*.b64
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local database exports and private pilot settings
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.dump
+*.dpapi
+Render-Pilot.env
+Teaching-Workspace.env
